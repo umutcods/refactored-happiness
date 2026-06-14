@@ -126,12 +126,82 @@ class ConfigManager:
                     
         return updater
 
+    @staticmethod
+    def _flatten_json(d, current_path=None) -> dict:
+        if current_path is None:
+            current_path = []
+        flat_data = {}
+        has_subdicts = any(isinstance(v, dict) for v in d.values())
+        if not has_subdicts:
+            sec_name = ".".join(current_path) if current_path else "root"
+            flat_data[sec_name] = {}
+            for k, v in d.items():
+                flat_data[sec_name][k] = str(v)
+        else:
+            for k, v in d.items():
+                if isinstance(v, dict):
+                    sub_flat = ConfigManager._flatten_json(v, current_path + [k])
+                    for sec, keys in sub_flat.items():
+                        if sec not in flat_data:
+                            flat_data[sec] = {}
+                        flat_data[sec].update(keys)
+                else:
+                    sec_name = ".".join(current_path) if current_path else "root"
+                    if sec_name not in flat_data:
+                        flat_data[sec_name] = {}
+                    flat_data[sec_name][k] = str(v)
+        return flat_data
+
+    @staticmethod
+    def _cast_to_original_type(val_str: str, original_val):
+        if original_val is None:
+            if val_str.lower() == "true": return True
+            if val_str.lower() == "false": return False
+            try: return int(val_str)
+            except ValueError:
+                try: return float(val_str)
+                except ValueError: return val_str
+        orig_type = type(original_val)
+        if orig_type is bool:
+            return val_str.lower() in ("true", "1", "yes", "on")
+        elif orig_type is int:
+            try: return int(val_str)
+            except ValueError: return original_val
+        elif orig_type is float:
+            try: return float(val_str)
+            except ValueError: return original_val
+        return val_str
+
+    @staticmethod
+    def _apply_changes_to_json(original_json, changes):
+        for sec, keys in changes.items():
+            path = [] if sec == "root" else sec.split(".")
+            for k, v in keys.items():
+                curr = original_json
+                for p in path:
+                    if p not in curr or not isinstance(curr[p], dict):
+                        curr[p] = {}
+                    curr = curr[p]
+                orig_val = curr.get(k)
+                curr[k] = ConfigManager._cast_to_original_type(v, orig_val)
+
     @classmethod
     def load_config_dict(cls, config_path: str) -> dict:
         """
-        Loads the INI file and returns a structured dictionary representation:
+        Loads the config file (INI or JSON) and returns a structured dictionary representation:
         { section: { key: value } }
         """
+        if config_path and config_path.lower().endswith(".json"):
+            import json
+            if os.path.exists(config_path):
+                try:
+                    with open(config_path, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                    return cls._flatten_json(data)
+                except Exception as e:
+                    print(f"Error loading JSON config {config_path}: {e}", file=sys.stderr)
+            return {}
+
         updater = cls.read_config(config_path)
         config_data = {}
         for section in updater.sections():
@@ -143,7 +213,7 @@ class ConfigManager:
     @classmethod
     def apply_changes(cls, config_path: str, changes: dict) -> bool:
         """
-        Applies a dictionary of changes to the INI file.
+        Applies a dictionary of changes to the INI or JSON file.
         Creates a backup of the original file first if it doesn't already exist.
         
         changes format:
@@ -160,7 +230,29 @@ class ConfigManager:
             
         # Ensure we have a backup of the original before making changes
         cls.create_backup(config_path)
-        
+
+        if config_path.lower().endswith(".json"):
+            import json
+            if not os.path.exists(config_path):
+                os.makedirs(os.path.dirname(config_path), exist_ok=True)
+                data = {}
+            else:
+                try:
+                    with open(config_path, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                except Exception as e:
+                    print(f"Error loading JSON for modify {config_path}: {e}", file=sys.stderr)
+                    data = {}
+
+            try:
+                cls._apply_changes_to_json(data, changes)
+                with open(config_path, "w", encoding="utf-8") as f:
+                    json.dump(data, f, indent=2)
+                return True
+            except Exception as e:
+                print(f"Error applying changes to JSON {config_path}: {e}", file=sys.stderr)
+                return False
+            
         # Check if the file is headerless BEFORE applying changes
         is_headerless = cls.is_headerless_ini(config_path)
         if not os.path.exists(config_path) and len(changes) == 1 and "root" in changes:

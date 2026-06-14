@@ -206,11 +206,69 @@ class AutoScanner:
     @classmethod
     def find_ini_files(cls, game_name: str, install_path: str) -> list:
         """
-        Finds INI files associated with a game.
+        Finds INI and settings-related files associated with a game.
         Searches up to 3 levels deep in the installation directory and checks
-        matching folders in common user document/config directories.
+        matching folders (up to 2 levels deep) in common user config directories.
+        Supports .ini, .cfg, .txt, and settings-related .json files.
         """
         ini_paths = set()
+        
+        ignored_terms = [
+            "log", "steam_", "version", "directx", "physx", "crash", "bootstrapper",
+            "sdk", "api", "eos", "egs", "plugin", "manifest", "license", "thirdparty",
+            "telemetry", "uecc-", "crashreport", "readme"
+        ]
+        
+        ignored_path_terms = [
+            "streamingassets", "shadercache", "cache", "unityservices",
+            "metadata", "crashreport", "uecc-", "engine\\binaries", "engine\\plugins",
+            "media\\scripts", "media/scripts", "projectzomboid\\media",
+            "\\mods\\", "/mods/", "\\media\\", "/media/", "\\scripts\\", "/scripts/",
+            "\\localization\\", "/localization/", "\\locales\\", "/locales/",
+            "\\translations\\", "/translations/", "\\license", "/license",
+            "\\jre", "/jre", "\\workshop", "/workshop", "\\bin\\", "/bin/"
+        ]
+        
+        settings_keywords = [
+            "graphics", "setting", "config", "option", "profile", "user", "setup",
+            "video", "display", "gamer"
+        ]
+        
+        def is_valid_config_file(file_name: str, full_path: str) -> bool:
+            low_file = file_name.lower()
+            low_path = full_path.lower()
+            
+            # Check ignored terms in filename
+            if any(t in low_file for t in ignored_terms):
+                return False
+                
+            # Check ignored terms in full path
+            if any(t in low_path for t in ignored_path_terms):
+                return False
+                
+            # Check extension-specific rules
+            if low_file.endswith((".ini", ".cfg")):
+                return True
+            elif low_file.endswith((".json", ".xml", ".txt")):
+                # Require settings-related keywords for json/xml/txt to avoid clutter
+                return any(k in low_file for k in settings_keywords)
+                
+            return False
+
+        def is_folder_match(folder_name: str, gname: str) -> bool:
+            clean_folder = re.sub(r"[^\w]", "", folder_name).lower()
+            clean_game = re.sub(r"[^\w]", "", gname).lower()
+            if not clean_folder or not clean_game:
+                return False
+            if clean_game in clean_folder or clean_folder in clean_game:
+                return True
+            # Keyword matching excluding short common words
+            game_words = re.sub(r"[^\w\s]", "", gname).strip().lower().split()
+            ignored_words = {"the", "of", "and", "edition", "a", "an", "or", "in", "on", "at", "to", "for", "with", "by", "game"}
+            meaningful_words = [w for w in game_words if w not in ignored_words and len(w) > 1]
+            if meaningful_words and all(w in clean_folder for w in meaningful_words):
+                return True
+            return False
         
         # 1. Search in install path (limit search depth to be fast!)
         max_depth = 3
@@ -225,55 +283,53 @@ class AutoScanner:
                     dirs.clear()
                     
                 for file in files:
-                    if file.lower().endswith(".ini"):
-                        # Avoid common log, engine internals or localization files
-                        # but keep general settings.
-                        low_file = file.lower()
-                        ignored_terms = ["log", "steam_", "version", "directx", "physx", "crash"]
-                        if not any(t in low_file for t in ignored_terms):
-                            ini_paths.add(os.path.join(root, file))
+                    full_p = os.path.join(root, file)
+                    if is_valid_config_file(file, full_p):
+                        ini_paths.add(full_p)
         except Exception:
             pass
 
-        # 2. Search common user directories for config files
-        # Directories to scan:
+        # 2. Search common user directories for config files (up to 2 levels deep)
         user_dirs = {
             "Documents": get_documents_path(),
             "My Games": os.path.join(get_documents_path(), "My Games"),
             "Local AppData": os.environ.get("LOCALAPPDATA", ""),
             "Roaming AppData": os.environ.get("APPDATA", ""),
-            "Saved Games": os.path.join(os.path.expanduser("~"), "Saved Games")
+            "Saved Games": os.path.join(os.path.expanduser("~"), "Saved Games"),
+            "User Home": os.path.expanduser("~")
         }
-        
-        # Simplify game name for fuzzy folder matching (e.g. "The Elder Scrolls V: Skyrim" -> "Skyrim")
-        clean_name = re.sub(r"[^\w\s]", "", game_name).strip().lower()
-        words = [w for w in clean_name.split() if w not in ["the", "of", "and", "edition"]]
         
         for dir_label, base_dir in user_dirs.items():
             if not base_dir or not os.path.exists(base_dir):
                 continue
                 
             try:
+                # Level 1 traversal
                 for item in os.listdir(base_dir):
-                    item_path = os.path.join(base_dir, item)
-                    if os.path.isdir(item_path):
-                        # Match folder name if it contains parts of the clean game name
-                        item_clean = re.sub(r"[^\w\s]", "", item).strip().lower()
-                        
-                        match = False
-                        # Direct check
-                        if clean_name in item_clean or item_clean in clean_name:
-                            match = True
-                        # Fuzzy check with keywords
-                        elif words and all(w in item_clean for w in words):
-                            match = True
-                            
-                        if match:
-                            # Scan this folder for INI files
-                            for root, _, files in os.walk(item_path):
+                    l1_path = os.path.join(base_dir, item)
+                    if os.path.isdir(l1_path):
+                        if is_folder_match(item, game_name):
+                            # Match found at Level 1, scan recursively
+                            for root, _, files in os.walk(l1_path):
                                 for file in files:
-                                    if file.lower().endswith(".ini"):
-                                        ini_paths.add(os.path.join(root, file))
+                                    full_p = os.path.join(root, file)
+                                    if is_valid_config_file(file, full_p):
+                                        ini_paths.add(full_p)
+                        else:
+                            # Check Level 2 subdirectories (e.g. AppData/Local/Publisher/Game)
+                            try:
+                                for sub_item in os.listdir(l1_path):
+                                    l2_path = os.path.join(l1_path, sub_item)
+                                    if os.path.isdir(l2_path):
+                                        if is_folder_match(sub_item, game_name):
+                                            # Match found at Level 2, scan recursively
+                                            for root, _, files in os.walk(l2_path):
+                                                for file in files:
+                                                    full_p = os.path.join(root, file)
+                                                    if is_valid_config_file(file, full_p):
+                                                        ini_paths.add(full_p)
+                            except Exception:
+                                pass
             except Exception:
                 pass
                 

@@ -127,5 +127,48 @@ class TestConfigOperations(unittest.TestCase):
         self.assertIn("bUseSteam = 0", raw_text)
         self.assertIn("NewOption = Enabled", raw_text)
 
+    def test_json_config(self):
+        json_file = os.path.join(self.test_dir, "test.json")
+        content = {
+            "GRAPHICS": {
+                "VSYNC": True,
+                "SHADOW_QUALITY": 3
+            },
+            "USER": {
+                "NAME": "test_player"
+            }
+        }
+        import json
+        with open(json_file, "w", encoding="utf-8") as f:
+            json.dump(content, f)
+            
+        # 1. Load config
+        config = ConfigManager.load_config_dict(json_file)
+        self.assertIn("GRAPHICS", config)
+        self.assertEqual(config["GRAPHICS"]["VSYNC"], "True")
+        self.assertEqual(config["GRAPHICS"]["SHADOW_QUALITY"], "3")
+        self.assertEqual(config["USER"]["NAME"], "test_player")
+        
+        # 2. Modify config
+        changes = {
+            "GRAPHICS": {
+                "VSYNC": "false",
+                "SHADOW_QUALITY": "1"
+            },
+            "USER": {
+                "NAME": "new_player"
+            }
+        }
+        success = ConfigManager.apply_changes(json_file, changes)
+        self.assertTrue(success)
+        
+        # 3. Read back and check types
+        with open(json_file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            
+        self.assertEqual(data["GRAPHICS"]["VSYNC"], False)
+        self.assertEqual(data["GRAPHICS"]["SHADOW_QUALITY"], 1)
+        self.assertEqual(data["USER"]["NAME"], "new_player")
+
 if __name__ == "__main__":
     unittest.main()

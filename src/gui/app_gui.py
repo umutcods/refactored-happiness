@@ -245,11 +245,19 @@ class GameConfigApp(ctk.CTk):
             file_selector_label.grid(row=0, column=1, padx=(10, 5), sticky="e")
             
             file_labels = [f.get("label", f.get("filename")) for f in file_specs]
-            self.file_selector = ctk.CTkSegmentedButton(
-                header_frame, 
-                values=file_labels,
-                command=self.on_file_changed
-            )
+            if len(file_labels) <= 4:
+                self.file_selector = ctk.CTkSegmentedButton(
+                    header_frame, 
+                    values=file_labels,
+                    command=self.on_file_changed
+                )
+            else:
+                self.file_selector = ctk.CTkOptionMenu(
+                    header_frame,
+                    values=file_labels,
+                    command=self.on_file_changed,
+                    width=250
+                )
             self.file_selector.grid(row=0, column=2, sticky="e")
             self.file_selector.set(file_labels[self.current_file_idx])
         else:
