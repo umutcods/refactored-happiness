@@ -129,7 +129,7 @@ class GameConfigApp(ctk.CTk):
         welcome_frame.grid_rowconfigure(0, weight=1)
         
         inner_content = ctk.CTkFrame(welcome_frame, fg_color="transparent")
-        inner_content.grid(row=0, column=0, sticky="center")
+        inner_content.grid(row=0, column=0)
         
         logo_label = ctk.CTkLabel(
             inner_content, 
