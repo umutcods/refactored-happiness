@@ -1,0 +1,203 @@
+[
+  {
+    "id": "skyrim_se",
+    "name": "The Elder Scrolls V: Skyrim Special Edition",
+    "steam_appid": 489830,
+    "files": [
+      {
+        "label": "Skyrim Prefs INI",
+        "filename": "SkyrimPrefs.ini",
+        "relative_proton_path": "users/steamuser/Documents/My Games/Skyrim Special Edition/SkyrimPrefs.ini",
+        "paths": {
+          "windows": "%DOCUMENTS%\\My Games\\Skyrim Special Edition\\SkyrimPrefs.ini",
+          "linux": "~/.steam/steam/steamapps/compatdata/489830/pfx/drive_c/users/steamuser/Documents/My Games/Skyrim Special Edition/SkyrimPrefs.ini",
+          "macos": "~/Library/Application Support/Skyrim Special Edition/SkyrimPrefs.ini"
+        },
+        "recommended_tweaks": [
+          {
+            "section": "Display",
+            "key": "iVSyncPresentInterval",
+            "value": "0",
+            "description": "Disable VSync to unlock framerate (may require physics fixes). Set to 1 to lock to monitor refresh rate.",
+            "type": "int",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "Display",
+            "key": "bBorderLess",
+            "value": "1",
+            "description": "Enable borderless windowed mode. Improves alt-tab stability.",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "Display",
+            "key": "bFull Screen",
+            "value": "1",
+            "description": "Enable fullscreen mode.",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "Gameplay",
+            "key": "bShowFloatingQuestMarkers",
+            "value": "1",
+            "description": "Show quest objective markers floating above targets in-game.",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "General",
+            "key": "uGridsToLoad",
+            "value": "5",
+            "description": "Number of cell grids to load around the player. Default is 5. High values (7, 9) improve distant detail but can cause scripts to break or save bloat.",
+            "type": "int",
+            "options": ["5", "7", "9"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cyberpunk_2077",
+    "name": "Cyberpunk 2077",
+    "steam_appid": 1091500,
+    "files": [
+      {
+        "label": "User Settings INI",
+        "filename": "user.ini",
+        "relative_proton_path": "users/steamuser/AppData/Local/CD Projekt Red/Cyberpunk 2077/user.ini",
+        "paths": {
+          "windows": "%LOCALAPPDATA%\\CD Projekt Red\\Cyberpunk 2077\\user.ini",
+          "linux": "~/.steam/steam/steamapps/compatdata/1091500/pfx/drive_c/users/steamuser/AppData/Local/CD Projekt Red/Cyberpunk 2077/user.ini",
+          "macos": ""
+        },
+        "recommended_tweaks": [
+          {
+            "section": "Developer/FeatureToggles",
+            "key": "Antialiasing",
+            "value": "1",
+            "description": "Toggle built-in antialiasing (disable to use injection shaders).",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "Developer/FeatureToggles",
+            "key": "DLSS",
+            "value": "1",
+            "description": "Enable NVIDIA DLSS (requires compatible GPU).",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "RayTracing",
+            "key": "AccumulationSpeed",
+            "value": "1",
+            "description": "Speed of ray tracing accumulation. Adjusts noise reduction vs lag.",
+            "type": "int",
+            "options": ["0", "1", "2"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fallout_4",
+    "name": "Fallout 4",
+    "steam_appid": 377160,
+    "files": [
+      {
+        "label": "Fallout 4 Prefs INI",
+        "filename": "Fallout4Prefs.ini",
+        "relative_proton_path": "users/steamuser/Documents/My Games/Fallout 4/Fallout4Prefs.ini",
+        "paths": {
+          "windows": "%DOCUMENTS%\\My Games\\Fallout 4\\Fallout4Prefs.ini",
+          "linux": "~/.steam/steam/steamapps/compatdata/377160/pfx/drive_c/users/steamuser/Documents/My Games/Fallout 4/Fallout4Prefs.ini",
+          "macos": ""
+        },
+        "recommended_tweaks": [
+          {
+            "section": "Display",
+            "key": "iPresentInterval",
+            "value": "0",
+            "description": "VSync option. Set to 0 to unlock framerate (requires high FPS physics fix mod to avoid speedup). Set to 1 to lock to refresh rate.",
+            "type": "int",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "Display",
+            "key": "bTopMostWindow",
+            "value": "1",
+            "description": "Keeps the game window on top of other applications in windowed mode.",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "Display",
+            "key": "bMaximizeWindow",
+            "value": "1",
+            "description": "Maximize the game window to fill the screen in borderless mode.",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "Controls",
+            "key": "fMouseHeadingSensitivity",
+            "value": "0.0300",
+            "description": "Horizontal mouse sensitivity scaling multiplier.",
+            "type": "float"
+          },
+          {
+            "section": "General",
+            "key": "fSandboxDelay",
+            "value": "10.0",
+            "description": "Delay for AI updates. Higher values improve performance in dense areas.",
+            "type": "float"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "starfield",
+    "name": "Starfield",
+    "steam_appid": 1716740,
+    "files": [
+      {
+        "label": "Starfield Prefs INI",
+        "filename": "StarfieldPrefs.ini",
+        "relative_proton_path": "users/steamuser/Documents/My Games/Starfield/StarfieldPrefs.ini",
+        "paths": {
+          "windows": "%DOCUMENTS%\\My Games\\Starfield\\StarfieldPrefs.ini",
+          "linux": "~/.steam/steam/steamapps/compatdata/1716740/pfx/drive_c/users/steamuser/Documents/My Games/Starfield/StarfieldPrefs.ini",
+          "macos": ""
+        },
+        "recommended_tweaks": [
+          {
+            "section": "Display",
+            "key": "bVSync",
+            "value": "0",
+            "description": "Disable VSync to prevent frame rate capping.",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "Display",
+            "key": "bBorderless",
+            "value": "1",
+            "description": "Enable borderless windowed mode.",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "Display",
+            "key": "fWideAspectLimit",
+            "value": "2.3889",
+            "description": "Aspect ratio limit for ultrawide configurations.",
+            "type": "float"
+          }
+        ]
+      }
+    ]
+  }
+]
