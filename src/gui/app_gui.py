@@ -334,21 +334,27 @@ class GameConfigApp(ctk.CTk):
         )
         self.restore_btn.grid(row=0, column=2, sticky="e")
 
-        # 3. EDITOR TABS (TWEAKS VS ADVANCED)
+        # 3. EDITOR TABS (TWEAKS VS GRAPHICS VS ADVANCED)
         self.editor_tabview = ctk.CTkTabview(game_frame)
         self.editor_tabview.grid(row=2, column=0, sticky="nsew", padx=10, pady=5)
         
         self.tab_tweaks = self.editor_tabview.add("Recommended Tweaks")
+        self.tab_graphics = self.editor_tabview.add("Graphics & FPS Tuning")
         self.tab_advanced = self.editor_tabview.add("Advanced Config Editor")
         
         self.tab_tweaks.columnconfigure(0, weight=1)
         self.tab_tweaks.rowconfigure(0, weight=1)
+        
+        self.tab_graphics.columnconfigure(0, weight=1)
+        self.tab_graphics.rowconfigure(0, weight=0) # Category bar
+        self.tab_graphics.rowconfigure(1, weight=1) # Scrollable area
         
         self.tab_advanced.columnconfigure(0, weight=1)
         self.tab_advanced.rowconfigure(0, weight=0) # Filter bar
         self.tab_advanced.rowconfigure(1, weight=1) # Scrollable area
         
         self.setup_tweaks_tab()
+        self.setup_graphics_tab()
         self.setup_advanced_tab()
 
         # 4. FOOTER (Status message and Save changes)
@@ -385,6 +391,26 @@ class GameConfigApp(ctk.CTk):
         self.tweaks_scroll = ctk.CTkScrollableFrame(self.tab_tweaks)
         self.tweaks_scroll.grid(row=0, column=0, sticky="nsew", padx=5, pady=5)
         self.tweaks_scroll.columnconfigure(0, weight=1)
+
+    def setup_graphics_tab(self):
+        """Sets up the layout for the Graphics & FPS Tuning tab."""
+        # Top category selector
+        filter_bar = ctk.CTkFrame(self.tab_graphics, fg_color="transparent")
+        filter_bar.grid(row=0, column=0, sticky="ew", padx=5, pady=(5, 10))
+        filter_bar.columnconfigure(0, weight=1)
+        
+        self.graphics_category_selector = ctk.CTkSegmentedButton(
+            filter_bar,
+            values=["FPS & Display", "Shadows & Light", "Textures & Details", "Post-Process & AA"],
+            command=self.on_graphics_category_changed
+        )
+        self.graphics_category_selector.grid(row=0, column=0, sticky="ew")
+        self.graphics_category_selector.set("FPS & Display")
+        
+        # Scrollable area
+        self.graphics_scroll = ctk.CTkScrollableFrame(self.tab_graphics)
+        self.graphics_scroll.grid(row=1, column=0, sticky="nsew", padx=5, pady=5)
+        self.graphics_scroll.columnconfigure(0, weight=1)
 
     def setup_advanced_tab(self):
         """Sets up the interactive search and section filtering for advanced INI keys."""
@@ -714,6 +740,7 @@ class GameConfigApp(ctk.CTk):
             
         # Refresh tabs
         self.refresh_tweaks_view()
+        self.refresh_graphics_view()
         self.refresh_advanced_view()
 
     def update_backup_status(self, path: str):
@@ -943,6 +970,177 @@ class GameConfigApp(ctk.CTk):
         self.refresh_advanced_view(preserve_scroll=True)
 
     # =========================================================================
+    # GRAPHICS & FPS TUNING RENDERING
+    # =========================================================================
+    def on_graphics_category_changed(self, category):
+        self.refresh_graphics_view()
+
+    def refresh_graphics_view(self):
+        """Scans the INI configuration file for graphics keys and builds tuning cards."""
+        for widget in self.graphics_scroll.winfo_children():
+            widget.destroy()
+            
+        if not self.current_game:
+            return
+            
+        path = self.get_resolved_path()
+        if not path or not os.path.exists(path):
+            no_file_lbl = ctk.CTkLabel(
+                self.graphics_scroll,
+                text="Please locate the config file to view graphics tuning settings.",
+                font=ctk.CTkFont(slant="italic"),
+                text_color="gray"
+            )
+            no_file_lbl.grid(row=0, column=0, padx=20, pady=20, sticky="ew")
+            return
+            
+        active_category = self.graphics_category_selector.get()
+        
+        # Scan self.config_data for keys matching the category
+        from ..core.validator import ConfigValidator
+        
+        matched_keys = [] # list of (section, key, value)
+        for section, keys in self.config_data.items():
+            for key, val in keys.items():
+                cat = ConfigValidator.classify_key(key)
+                if cat == active_category:
+                    matched_keys.append((section, key, val))
+                    
+        # Sort matched keys by key name
+        matched_keys.sort(key=lambda item: item[1])
+        
+        if not matched_keys:
+            no_keys_lbl = ctk.CTkLabel(
+                self.graphics_scroll,
+                text=f"No settings matching '{active_category}' found in this config file.",
+                font=ctk.CTkFont(slant="italic"),
+                text_color="gray"
+            )
+            no_keys_lbl.grid(row=0, column=0, padx=20, pady=20, sticky="ew")
+            return
+            
+        row_idx = 0
+        for section, key, val in matched_keys:
+            orig_val = self.original_config_data.get(section, {}).get(key, "")
+            is_modified = str(val).strip() != str(orig_val).strip()
+            
+            # Retrieve validation metadata
+            meta = ConfigValidator.get_key_metadata(key)
+            friendly_label = meta.get("label", ConfigValidator.get_friendly_label(key))
+            description = meta.get("description", f"Configuration key under [{section}]")
+            
+            # Card container
+            card = ctk.CTkFrame(
+                self.graphics_scroll, 
+                corner_radius=8, 
+                border_width=1, 
+                border_color="gray25" if not is_modified else "orange"
+            )
+            card.grid(row=row_idx, column=0, padx=10, pady=5, sticky="ew")
+            card.columnconfigure(0, weight=1)
+            card.columnconfigure(1, weight=0)
+            
+            # Info side
+            info_frame = ctk.CTkFrame(card, fg_color="transparent")
+            info_frame.grid(row=0, column=0, padx=15, pady=10, sticky="w")
+            
+            title_lbl = ctk.CTkLabel(
+                info_frame,
+                text=f"{friendly_label}  ({key})",
+                font=ctk.CTkFont(size=14, weight="bold")
+            )
+            title_lbl.pack(anchor="w", pady=(0, 2))
+            
+            desc_lbl = ctk.CTkLabel(
+                info_frame,
+                text=f"{description}\nSection: [{section}]",
+                font=ctk.CTkFont(size=11),
+                text_color="gray",
+                justify="left"
+            )
+            desc_lbl.pack(anchor="w")
+            
+            # Warning label (will be shown if validation fails)
+            warning_lbl = ctk.CTkLabel(
+                info_frame,
+                text="",
+                font=ctk.CTkFont(size=11, weight="bold"),
+                text_color="orange",
+                wraplength=400,
+                justify="left"
+            )
+            warning_lbl.pack(anchor="w", pady=(2, 0))
+            
+            # Control side
+            control_frame = ctk.CTkFrame(card, fg_color="transparent")
+            control_frame.grid(row=0, column=1, padx=15, pady=10, sticky="e")
+            
+            # Check validation rules for dropdown options
+            options = meta.get("options")
+            
+            # Initialize warning label on load!
+            warn_msg = ConfigValidator.validate_value(key, val)
+            if warn_msg:
+                warning_lbl.configure(text=warn_msg)
+            
+            if options:
+                # OptionMenu / Dropdown
+                opt_var = tk.StringVar(value=str(val))
+                combo = ctk.CTkComboBox(
+                    control_frame,
+                    values=options,
+                    variable=opt_var,
+                    width=100,
+                    command=lambda v, s=section, k=key, wl=warning_lbl: self.on_graphics_key_changed(s, k, v, wl)
+                )
+                combo.pack()
+            else:
+                # Text Entry
+                ent_var = tk.StringVar(value=str(val))
+                entry = ctk.CTkEntry(
+                    control_frame,
+                    textvariable=ent_var,
+                    width=120
+                )
+                entry.pack(side="left", padx=5)
+                entry.bind(
+                    "<KeyRelease>",
+                    lambda e, s=section, k=key, var=ent_var, wl=warning_lbl: self.on_graphics_key_changed(s, k, var.get(), wl)
+                )
+                
+            row_idx += 1
+
+    def on_graphics_key_changed(self, section, key, val, warning_label):
+        """Fires when a graphics key entry widget value changes."""
+        val = str(val).strip()
+        
+        # Check validation
+        from ..core.validator import ConfigValidator
+        warn_msg = ConfigValidator.validate_value(key, val)
+        if warn_msg:
+            warning_label.configure(text=warn_msg)
+        else:
+            warning_label.configure(text="")
+            
+        # Update config changes
+        if section not in self.pending_changes:
+            self.pending_changes[section] = {}
+        self.pending_changes[section][key] = val
+        
+        orig_val = self.original_config_data.get(section, {}).get(key, "")
+        if str(orig_val).strip() == val:
+            self.pending_changes[section].pop(key, None)
+            if not self.pending_changes[section]:
+                self.pending_changes.pop(section, None)
+                
+        # Sync current state
+        if section not in self.config_data:
+            self.config_data[section] = {}
+        self.config_data[section][key] = val
+        
+        self.check_save_button_state()
+
+    # =========================================================================
     # ADVANCED EDITOR RENDERING
     # =========================================================================
     def refresh_advanced_view(self, preserve_scroll=False):
@@ -1014,16 +1212,30 @@ class GameConfigApp(ctk.CTk):
             )
             key_lbl.grid(row=0, column=0, padx=10, pady=5, sticky="w")
             
+            # Warning label below the inputs (hidden by default unless warning exists)
+            from ..core.validator import ConfigValidator
+            warn_msg = ConfigValidator.validate_value(key, curr_val)
+            
+            warning_lbl = ctk.CTkLabel(
+                row_frame,
+                text=warn_msg if warn_msg else "",
+                font=ctk.CTkFont(size=10, weight="bold"),
+                text_color="orange",
+                wraplength=500,
+                justify="left"
+            )
+            if warn_msg:
+                warning_lbl.grid(row=1, column=0, columnspan=3, padx=10, pady=(0, 5), sticky="w")
+            
             # Value Entry
             ent_var = tk.StringVar(value=curr_val)
             entry = ctk.CTkEntry(row_frame, textvariable=ent_var, width=220)
             entry.grid(row=0, column=1, padx=5, pady=5, sticky="e")
             
-            # Bind key release to save the edit dynamically
-            # Use default parameters to bind variables inside a loop closure
+            # Bind key release to save the edit dynamically and validate it
             entry.bind(
                 "<KeyRelease>",
-                lambda e, s=active_sec, k=key, var=ent_var: self.on_advanced_key_changed(s, k, var.get())
+                lambda e, s=active_sec, k=key, var=ent_var, wl=warning_lbl: self.on_advanced_key_changed(s, k, var.get(), wl)
             )
             
             # Revert Button (Only if modified)
@@ -1050,7 +1262,7 @@ class GameConfigApp(ctk.CTk):
         self.key_search_query = self.key_search_entry.get().strip().lower()
         self.refresh_advanced_view()
 
-    def on_advanced_key_changed(self, section, key, val):
+    def on_advanced_key_changed(self, section, key, val, warning_lbl):
         """Fires when an advanced editor entry widget value changes."""
         val = str(val).strip()
         orig_val = self.original_config_data.get(section, {}).get(key, "")
@@ -1072,6 +1284,16 @@ class GameConfigApp(ctk.CTk):
             self.config_data[section] = {}
         self.config_data[section][key] = val
         
+        # Real-time validation check
+        from ..core.validator import ConfigValidator
+        warn_msg = ConfigValidator.validate_value(key, val)
+        if warn_msg:
+            warning_lbl.configure(text=warn_msg)
+            warning_lbl.grid(row=1, column=0, columnspan=3, padx=10, pady=(0, 5), sticky="w")
+        else:
+            warning_lbl.configure(text="")
+            warning_lbl.grid_forget()
+            
         # Check save button state
         self.check_save_button_state()
         
@@ -1167,6 +1389,27 @@ class GameConfigApp(ctk.CTk):
             
         if not self.pending_changes:
             return
+            
+        # Validate all pending changes for safety warnings
+        warnings = []
+        from ..core.validator import ConfigValidator
+        for section, keys in self.pending_changes.items():
+            for key, val in keys.items():
+                warn_msg = ConfigValidator.validate_value(key, val)
+                if warn_msg:
+                    friendly_name = ConfigValidator.get_friendly_label(key)
+                    warnings.append(f"• [{section}] {friendly_name} ({key}):\n  {warn_msg}")
+                    
+        if warnings:
+            warn_text = "\n\n".join(warnings)
+            confirm = messagebox.askyesno(
+                "Unsafe Settings Detected",
+                f"The following configuration warnings were found:\n\n{warn_text}\n\n"
+                "Saving these values might cause instability or crash the game.\n"
+                "Are you sure you want to save anyway?"
+            )
+            if not confirm:
+                return
             
         try:
             # Apply changes via ConfigManager
