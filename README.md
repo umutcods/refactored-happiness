@@ -6,13 +6,15 @@ A modern, cross-platform Python desktop application designed to scan, safely mod
 
 ## Key Features
 
-1. **Modern Dark GUI**: Built with a custom, high-contrast dark theme utilizing `customtkinter` with an interactive game search, segmented configuration file switches, and highlighted edit indicators.
-2. **Safe Comment-Preserving INI Parser**: Unlike standard `configparser`, the app uses `configupdater` to ensure that every single inline comment, section comment, and formatting whitespace is kept completely intact.
-3. **Automated Backup & Restoration**: The app creates a `.bak` copy of the original configuration file *before* making any modifications. A dedicated "Restore Backup" button allows reverting the file to its original state instantly.
-4. **Cross-Platform Path Resolver**:
-   - **Windows**: Dynamically queries the Windows Registry (User Shell Folders) to locate the user's *actual* Documents folder (even if relocated or managed by OneDrive), expanding environment variables like `%LOCALAPPDATA%` and `%USERPROFILE%`.
-   - **Linux**: Automatically scans common Steam directories (Flatpak, standard paths, etc.) for Proton compatdata prefixes using the game's Steam App ID to locate and edit the configuration files inside Proton's simulated Windows directory hierarchy.
-5. **Data-Driven Profile Architecture**: Support for games is entirely defined in an open-source `games.json` schema. New games, custom paths, and recommended optimization options can be added without modifying a single line of python code.
+1. **Modern Dark GUI**: Built with a custom, high-contrast dark theme utilizing `customtkinter` with a mode switcher (Presets vs System Auto-Scan), search filtering, segmented config switches, and highlighted edit indicators.
+2. **Universal System Auto-Scanner**: Automatically scans local computer registries and filesystems for installed Steam, Epic Games, and GOG Galaxy games.
+3. **Fuzzy Config Scanner**: Searches game directories and user profile folders (Documents, AppData, Saved Games) for related `.ini` files using smart, fuzzy keyword name matching.
+4. **Safe Comment-Preserving INI Parser**: Powered by `configupdater` with case-preservation options (`optionxform = str`) to ensure that every comment, section block, and formatting whitespace is kept completely intact.
+5. **Automated Backup & Restoration**: Automatically creates a `.bak` backup of the original configuration file before making any changes. A "Restore Backup" button allows reverting the file instantly.
+6. **Cross-Platform Path Resolver**:
+   - **Windows**: Queries the Windows Registry (User Shell Folders) to locate the user's actual Documents folder, resolving redirections and OneDrive paths.
+   - **Linux**: Scans common Steam installation paths (Flatpak, system-wide, and local directories) for Proton compatdata folders matching the game's Steam App ID.
+7. **Data-Driven Profile Architecture**: A simple `games.json` database maps preset paths and community-curated recommended optimization settings.
 
 ---
 
@@ -26,6 +28,7 @@ A modern, cross-platform Python desktop application designed to scan, safely mod
 │   ├── __init__.py
 │   ├── core/
 │   │   ├── __init__.py
+│   │   ├── auto_scanner.py    # Steam, Epic, GOG installed game registry scanner
 │   │   ├── config_manager.py  # Comment-safe parser, backup, and restore logic
 │   │   ├── path_resolver.py   # Windows registry & Proton compatibility resolver
 │   │   └── profile_manager.py # JSON profile parser and query interface
@@ -35,7 +38,8 @@ A modern, cross-platform Python desktop application designed to scan, safely mod
 └── tests/
     ├── __init__.py
     ├── test_config.py         # Unit tests for ConfigManager
-    └── test_resolver.py       # Unit tests for PathResolver
+    ├── test_resolver.py       # Unit tests for PathResolver
+    └── test_scanner.py        # Unit tests for AutoScanner
 ```
 
 ---
