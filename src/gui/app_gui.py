@@ -342,6 +342,48 @@ class GameConfigApp(ctk.CTk):
         )
         self.restore_btn.grid(row=0, column=2, sticky="e")
 
+        # Separator line 2
+        sep2 = ctk.CTkFrame(path_card, height=1, fg_color="gray25")
+        sep2.grid(row=3, column=0, columnspan=3, sticky="ew", padx=15, pady=5)
+        
+        # Explore directories
+        explore_frame = ctk.CTkFrame(path_card, fg_color="transparent")
+        explore_frame.grid(row=4, column=0, columnspan=3, sticky="ew", padx=15, pady=(5, 15))
+        explore_frame.columnconfigure(1, weight=1)
+        
+        explore_label = ctk.CTkLabel(
+            explore_frame,
+            text="Game Directory Shortcuts:",
+            font=ctk.CTkFont(size=12, weight="bold"),
+            text_color=("black", "gray80")
+        )
+        explore_label.grid(row=0, column=0, sticky="w", padx=(0, 10))
+        
+        btn_container = ctk.CTkFrame(explore_frame, fg_color="transparent")
+        btn_container.grid(row=0, column=1, sticky="w")
+        
+        self.open_install_btn = ctk.CTkButton(
+            btn_container,
+            text="Open Install Folder",
+            width=150,
+            height=26,
+            fg_color="gray30",
+            hover_color="gray40",
+            command=self.on_open_install_folder
+        )
+        self.open_install_btn.pack(side="left", padx=5)
+        
+        self.open_saves_btn = ctk.CTkButton(
+            btn_container,
+            text="Open Saves / User Folder",
+            width=180,
+            height=26,
+            fg_color="gray30",
+            hover_color="gray40",
+            command=self.on_open_saves_folder
+        )
+        self.open_saves_btn.pack(side="left", padx=5)
+
         # 3. EDITOR TABS (TWEAKS VS GRAPHICS VS ADVANCED)
         self.editor_tabview = ctk.CTkTabview(game_frame)
         self.editor_tabview.grid(row=2, column=0, sticky="nsew", padx=10, pady=5)
@@ -734,6 +776,9 @@ class GameConfigApp(ctk.CTk):
             
         # Update backup status
         self.update_backup_status(path)
+        
+        # Update explore buttons
+        self.update_explore_buttons()
         
         # Populate Section dropdown
         sections = sorted(list(self.config_data.keys()))
@@ -1354,6 +1399,117 @@ class GameConfigApp(ctk.CTk):
                 subprocess.call(["xdg-open", folder])
         except Exception as e:
             self.show_status(f"Error opening folder: {e}", is_error=True)
+
+    def get_current_install_path(self) -> str:
+        """Resolves the active game's installation directory."""
+        if not self.current_game:
+            return ""
+        path = self.current_game.get("install_path")
+        if path and os.path.exists(path):
+            return path
+        appid = self.current_game.get("steam_appid")
+        if appid and hasattr(self, "scanned_games") and self.scanned_games:
+            for g in self.scanned_games:
+                if g.get("appid") == appid:
+                    p = g.get("install_path")
+                    if p and os.path.exists(p):
+                        return p
+        return ""
+
+    def get_current_saves_path(self) -> str:
+        """Locates the active game's saves or user documents directory."""
+        if not self.current_game:
+            return ""
+        game_name = self.current_game.get("name", "")
+        if not game_name:
+            return ""
+        import re
+        from ..core.path_resolver import get_documents_path
+        user_dirs = [
+            os.path.join(os.path.expanduser("~"), "Saved Games"),
+            os.path.join(get_documents_path(), "My Games"),
+            get_documents_path(),
+            os.environ.get("LOCALAPPDATA", ""),
+            os.environ.get("APPDATA", ""),
+            os.path.expanduser("~")
+        ]
+        clean_game = re.sub(r"[^\w]", "", game_name).lower()
+        if not clean_game:
+            return ""
+        for base_dir in user_dirs:
+            if not base_dir or not os.path.exists(base_dir):
+                continue
+            try:
+                for item in os.listdir(base_dir):
+                    l1_path = os.path.join(base_dir, item)
+                    if os.path.isdir(l1_path):
+                        clean_folder = re.sub(r"[^\w]", "", item).lower()
+                        if clean_folder in ("local", "locallow", "roaming", "mygames", "documents", "savedgames"):
+                            continue
+                        if clean_game in clean_folder or clean_folder in clean_game:
+                            return l1_path
+                        try:
+                            for sub_item in os.listdir(l1_path):
+                                l2_path = os.path.join(l1_path, sub_item)
+                                if os.path.isdir(l2_path):
+                                    clean_sub = re.sub(r"[^\w]", "", sub_item).lower()
+                                    if clean_game in clean_sub or clean_sub in clean_game:
+                                        return l2_path
+                        except Exception:
+                            pass
+            except Exception:
+                pass
+        cfg_path = self.get_resolved_path()
+        if cfg_path and os.path.exists(cfg_path):
+            return os.path.dirname(cfg_path)
+        return ""
+
+    def update_explore_buttons(self):
+        """Updates states of the folder explore buttons based on their existence."""
+        install_path = self.get_current_install_path()
+        saves_path = self.get_current_saves_path()
+        if install_path and os.path.exists(install_path):
+            self.open_install_btn.configure(state="normal")
+        else:
+            self.open_install_btn.configure(state="disabled")
+        if saves_path and os.path.exists(saves_path):
+            self.open_saves_btn.configure(state="normal")
+        else:
+            self.open_saves_btn.configure(state="disabled")
+
+    def on_open_install_folder(self):
+        """Opens the game installation directory in file explorer."""
+        path = self.get_current_install_path()
+        if not path or not os.path.exists(path):
+            self.show_status("Cannot open install folder: path does not exist.", is_error=True)
+            return
+        try:
+            if platform.system() == "Windows":
+                os.startfile(path)
+            elif platform.system() == "Darwin":
+                subprocess.call(["open", path])
+            else:
+                subprocess.call(["xdg-open", path])
+            self.show_status("Opened install folder.", is_error=False)
+        except Exception as e:
+            self.show_status(f"Error opening install folder: {e}", is_error=True)
+
+    def on_open_saves_folder(self):
+        """Opens the game saves / user folder in file explorer."""
+        path = self.get_current_saves_path()
+        if not path or not os.path.exists(path):
+            self.show_status("Cannot open saves folder: path does not exist.", is_error=True)
+            return
+        try:
+            if platform.system() == "Windows":
+                os.startfile(path)
+            elif platform.system() == "Darwin":
+                subprocess.call(["open", path])
+            else:
+                subprocess.call(["xdg-open", path])
+            self.show_status("Opened saves / user folder.", is_error=False)
+        except Exception as e:
+            self.show_status(f"Error opening saves folder: {e}", is_error=True)
 
     def on_restore_backup(self):
         """Restores the .bak backup file, overwriting active modifications."""
