@@ -5,6 +5,7 @@ import subprocess
 import tkinter as tk
 from tkinter import messagebox, filedialog
 import customtkinter as ctk
+import threading
 
 from ..core.profile_manager import ProfileManager
 from ..core.config_manager import ConfigManager
@@ -32,6 +33,10 @@ class GameConfigApp(ctk.CTk):
         self.original_config_data = {} # Pristine state at load: {section: {key: value}}
         self.pending_changes = {}      # Modified unsaved changes: {section: {key: value}}
         self.custom_paths = {}         # User manually selected paths: {game_id: {file_index: path}}
+        
+        # Auto-Scan state variables
+        self.scanned_games = []
+        self.is_scanning = False
         
         # Search queries
         self.game_search_query = ""
@@ -61,7 +66,7 @@ class GameConfigApp(ctk.CTk):
         # =====================================================================
         self.sidebar_frame = ctk.CTkFrame(self, width=280, corner_radius=0)
         self.sidebar_frame.grid(row=0, column=0, sticky="nsew", padx=0, pady=0)
-        self.sidebar_frame.grid_rowconfigure(2, weight=1) # Scrollable game list gets expansion
+        self.sidebar_frame.grid_rowconfigure(3, weight=1) # Scrollable game list gets expansion (row 3)
         
         # Logo / Title
         self.logo_label = ctk.CTkLabel(
@@ -71,22 +76,31 @@ class GameConfigApp(ctk.CTk):
         )
         self.logo_label.grid(row=0, column=0, padx=20, pady=(20, 10), sticky="w")
         
+        # Sidebar Mode Switcher
+        self.sidebar_mode = ctk.CTkSegmentedButton(
+            self.sidebar_frame,
+            values=["Presets", "Auto-Scan"],
+            command=self.on_sidebar_mode_changed
+        )
+        self.sidebar_mode.grid(row=1, column=0, padx=15, pady=(0, 10), sticky="ew")
+        self.sidebar_mode.set("Presets")
+        
         # Search Entry
         self.search_entry = ctk.CTkEntry(
             self.sidebar_frame, 
             placeholder_text="Search games..."
         )
-        self.search_entry.grid(row=1, column=0, padx=15, pady=(0, 15), sticky="ew")
+        self.search_entry.grid(row=2, column=0, padx=15, pady=(0, 15), sticky="ew")
         self.search_entry.bind("<KeyRelease>", self.on_game_search)
         
         # Scrollable Game List Frame
         self.game_list_frame = ctk.CTkScrollableFrame(self.sidebar_frame, label_text="Supported Games")
-        self.game_list_frame.grid(row=2, column=0, padx=10, pady=(0, 10), sticky="nsew")
+        self.game_list_frame.grid(row=3, column=0, padx=10, pady=(0, 10), sticky="nsew")
         self.game_list_frame.columnconfigure(0, weight=1)
         
         # Sidebar Footer (System status)
         self.sidebar_footer = ctk.CTkFrame(self.sidebar_frame, fg_color="transparent")
-        self.sidebar_footer.grid(row=3, column=0, padx=15, pady=10, sticky="ew")
+        self.sidebar_footer.grid(row=4, column=0, padx=15, pady=10, sticky="ew")
         
         os_name = platform.system()
         os_release = platform.release()
@@ -410,6 +424,14 @@ class GameConfigApp(ctk.CTk):
     # =========================================================================
     # SIDEBAR ACTION LOGIC
     # =========================================================================
+    def on_sidebar_mode_changed(self, mode):
+        # Update label on scrollable frame
+        if mode == "Presets":
+            self.game_list_frame.configure(label_text="Supported Games")
+        else:
+            self.game_list_frame.configure(label_text="Installed Games")
+        self.populate_game_list()
+
     def populate_game_list(self):
         """Populates the left sidebar game list based on the search query."""
         # Clean current buttons
@@ -417,46 +439,105 @@ class GameConfigApp(ctk.CTk):
             btn.destroy()
         self.game_buttons.clear()
         
-        game_names = self.profile_manager.get_game_names()
+        mode = self.sidebar_mode.get()
         
-        row_idx = 0
-        for name in game_names:
-            profile = self.profile_manager.get_profile_by_name(name)
+        if mode == "Presets":
+            game_names = self.profile_manager.get_game_names()
             
-            # Filter if search query matches game name or steam appid
-            if self.game_search_query:
-                appid_str = str(profile.get("steam_appid", ""))
-                if (self.game_search_query not in name.lower() and 
-                    self.game_search_query not in appid_str):
-                    continue
-            
-            # Select button theme based on whether it is active
-            is_active = self.current_game and self.current_game["id"] == profile["id"]
-            fg_col = ("#3B8ED0", "#1F538D") if is_active else "transparent"
-            text_col = "white" if is_active else ("black", "white")
-            
-            btn = ctk.CTkButton(
-                self.game_list_frame, 
-                text=name, 
-                anchor="w",
-                fg_color=fg_col,
-                text_color=text_col,
-                hover_color=("gray85", "gray25") if not is_active else None,
-                command=lambda p=profile: self.select_game(p)
-            )
-            btn.grid(row=row_idx, column=0, padx=5, pady=3, sticky="ew")
-            self.game_buttons[profile["id"]] = btn
-            row_idx += 1
-            
-        if row_idx == 0:
-            no_games_lbl = ctk.CTkLabel(
-                self.game_list_frame, 
-                text="No games found", 
-                font=ctk.CTkFont(slant="italic"),
-                text_color="gray"
-            )
-            no_games_lbl.grid(row=0, column=0, padx=5, pady=10, sticky="ew")
-            self.game_buttons["_none"] = no_games_lbl
+            row_idx = 0
+            for name in game_names:
+                profile = self.profile_manager.get_profile_by_name(name)
+                
+                # Filter if search query matches game name or steam appid
+                if self.game_search_query:
+                    appid_str = str(profile.get("steam_appid", ""))
+                    if (self.game_search_query not in name.lower() and 
+                        self.game_search_query not in appid_str):
+                        continue
+                
+                # Select button theme based on whether it is active
+                is_active = self.current_game and self.current_game["id"] == profile["id"] and not self.current_game.get("is_scanned")
+                fg_col = ("#3B8ED0", "#1F538D") if is_active else "transparent"
+                text_col = "white" if is_active else ("black", "white")
+                
+                btn = ctk.CTkButton(
+                    self.game_list_frame, 
+                    text=name, 
+                    anchor="w",
+                    fg_color=fg_col,
+                    text_color=text_col,
+                    hover_color=("gray85", "gray25") if not is_active else None,
+                    command=lambda p=profile: self.select_game(p)
+                )
+                btn.grid(row=row_idx, column=0, padx=5, pady=3, sticky="ew")
+                self.game_buttons[profile["id"]] = btn
+                row_idx += 1
+                
+            if row_idx == 0:
+                no_games_lbl = ctk.CTkLabel(
+                    self.game_list_frame, 
+                    text="No games found", 
+                    font=ctk.CTkFont(slant="italic"),
+                    text_color="gray"
+                )
+                no_games_lbl.grid(row=0, column=0, padx=5, pady=10, sticky="ew")
+                self.game_buttons["_none"] = no_games_lbl
+                
+        else: # Auto-Scan mode
+            if self.is_scanning:
+                scan_lbl = ctk.CTkLabel(
+                    self.game_list_frame, 
+                    text="Scanning system...\nPlease wait.", 
+                    font=ctk.CTkFont(slant="italic"),
+                    text_color="gray"
+                )
+                scan_lbl.grid(row=0, column=0, padx=5, pady=20, sticky="ew")
+                self.game_buttons["_scanning"] = scan_lbl
+            elif not self.scanned_games:
+                scan_btn = ctk.CTkButton(
+                    self.game_list_frame,
+                    text="Scan PC for Games",
+                    command=self.start_pc_scan
+                )
+                scan_btn.grid(row=0, column=0, padx=5, pady=20, sticky="ew")
+                self.game_buttons["_scan_btn"] = scan_btn
+            else:
+                row_idx = 0
+                for game in self.scanned_games:
+                    name = game["name"]
+                    source = game.get("source", "Unknown")
+                    display_text = f"{name} ({source})"
+                    
+                    # Filter
+                    if self.game_search_query and self.game_search_query not in name.lower():
+                        continue
+                        
+                    is_active = self.current_game and self.current_game["id"] == f"scanned_{name.lower().replace(' ', '_')}"
+                    fg_col = ("#3B8ED0", "#1F538D") if is_active else "transparent"
+                    text_col = "white" if is_active else ("black", "white")
+                    
+                    btn = ctk.CTkButton(
+                        self.game_list_frame, 
+                        text=display_text, 
+                        anchor="w",
+                        fg_color=fg_col,
+                        text_color=text_col,
+                        hover_color=("gray85", "gray25") if not is_active else None,
+                        command=lambda g=game: self.select_scanned_game(g)
+                    )
+                    btn.grid(row=row_idx, column=0, padx=5, pady=3, sticky="ew")
+                    self.game_buttons[f"scanned_{name.lower().replace(' ', '_')}"] = btn
+                    row_idx += 1
+                    
+                if row_idx == 0:
+                    no_scanned_lbl = ctk.CTkLabel(
+                        self.game_list_frame, 
+                        text="No scanned games found", 
+                        font=ctk.CTkFont(slant="italic"),
+                        text_color="gray"
+                    )
+                    no_scanned_lbl.grid(row=0, column=0, padx=5, pady=10, sticky="ew")
+                    self.game_buttons["_none_scanned"] = no_scanned_lbl
 
     def select_game(self, profile):
         """Action when a game is selected from the sidebar."""
@@ -476,6 +557,60 @@ class GameConfigApp(ctk.CTk):
         
         # Build layout and load files
         self.show_game_view()
+
+    def select_scanned_game(self, game):
+        """Action when an auto-scanned game is selected from the sidebar."""
+        # Create a mock profile that mimics the games.json structure
+        profile = {
+            "id": f"scanned_{game['name'].lower().replace(' ', '_')}",
+            "name": game["name"],
+            "is_scanned": True,
+            "files": [
+                {
+                    "label": os.path.basename(path),
+                    "filename": os.path.basename(path),
+                    "paths": {
+                        "windows": path,
+                        "linux": path,
+                        "macos": path
+                    },
+                    "recommended_tweaks": [] # Scanned games don't have tweaks
+                } for path in game["ini_files"]
+            ]
+        }
+        self.select_game(profile)
+
+    def start_pc_scan(self):
+        """Launches the PC scanner in a background thread to prevent UI lockup."""
+        if self.is_scanning:
+            return
+        self.is_scanning = True
+        self.populate_game_list()
+        
+        thread = threading.Thread(target=self.run_pc_scan)
+        thread.daemon = True
+        thread.start()
+        
+    def run_pc_scan(self):
+        """Background thread target to scan for games."""
+        try:
+            from ..core.auto_scanner import AutoScanner
+            games = AutoScanner.scan_all_installed_games()
+            self.after(0, lambda: self._on_scan_complete(games))
+        except Exception as e:
+            self.after(0, lambda: self._on_scan_complete([], error=e))
+            
+    def _on_scan_complete(self, games, error=None):
+        """Main thread callback when scanning finishes."""
+        self.is_scanning = False
+        if error:
+            messagebox.showerror("Scan Error", f"An error occurred during system scanning:\n\n{error}")
+            self.show_status(f"Scan error: {error}", is_error=True)
+        else:
+            self.scanned_games = games
+            self.show_status(f"Scan complete. Found {len(games)} games.", is_error=False)
+            
+        self.populate_game_list()
 
     def on_game_search(self, event):
         """Triggers when user types in the game search bar."""
@@ -1028,11 +1163,12 @@ class GameConfigApp(ctk.CTk):
         )
 
     def show_status(self, message: str, is_error: bool = False):
-        """Displays a status message at the bottom of the window."""
-        color = "#D32F2F" if is_error else "#4CAF50"
-        self.status_label.configure(text=message, text_color=color)
-        # Clear status message after 5 seconds
-        self.after(5000, lambda: self.status_label.configure(text=""))
+        """Displays a status message at the bottom of the window if it exists."""
+        if hasattr(self, "status_label") and self.status_label.winfo_exists():
+            color = "#D32F2F" if is_error else "#4CAF50"
+            self.status_label.configure(text=message, text_color=color)
+            # Clear status message after 5 seconds
+            self.after(5000, lambda: self.status_label.configure(text=""))
         
     def on_closing(self):
         """Fires when the main window is closed. Prompt if changes are pending."""
