@@ -92,5 +92,44 @@ class TestAutoScanner(unittest.TestCase):
         finally:
             auto_scanner.get_documents_path = original_docs_fn
 
+    def test_scanned_game_label_deduplication(self):
+        # Mock GUI elements to test label deduplication in select_scanned_game without launching window
+        from src.gui.app_gui import GameConfigApp
+        from unittest.mock import patch
+        
+        with patch.object(GameConfigApp, 'setup_layout'), \
+             patch.object(GameConfigApp, 'populate_game_list'), \
+             patch.object(GameConfigApp, 'show_welcome_view'), \
+             patch.object(GameConfigApp, 'select_game') as mock_select_game:
+             
+            app = GameConfigApp()
+            app.withdraw() # Withdraw window if initialized
+            
+            # Scanned game with identical filenames in different paths
+            mock_game = {
+                "name": "Test Game",
+                "ini_files": [
+                    "C:/games/TestGame/Engine.ini",
+                    "C:/games/TestGame/Config/Engine.ini",
+                    "C:/games/TestGame/Saved/Config/Engine.ini"
+                ]
+            }
+            
+            app.select_scanned_game(mock_game)
+            
+            self.assertTrue(mock_select_game.called)
+            profile = mock_select_game.call_args[0][0]
+            
+            files = profile["files"]
+            self.assertEqual(len(files), 3)
+            
+            labels = [f["label"] for f in files]
+            
+            # Verify they are unique and descriptive
+            self.assertEqual(len(set(labels)), 3)
+            self.assertIn("Engine.ini (TestGame)", labels)
+            self.assertIn("Engine.ini (Config)", labels)
+            self.assertIn("Engine.ini (Saved/Config)", labels)
+
 if __name__ == "__main__":
     unittest.main()

@@ -560,23 +560,54 @@ class GameConfigApp(ctk.CTk):
 
     def select_scanned_game(self, game):
         """Action when an auto-scanned game is selected from the sidebar."""
+        # Clean / deduplicate config file labels dynamically
+        from collections import Counter
+        basenames = [os.path.basename(p) for p in game["ini_files"]]
+        counts = Counter(basenames)
+        
+        files_spec = []
+        used_labels = set()
+        
+        for path in game["ini_files"]:
+            fname = os.path.basename(path)
+            if counts[fname] > 1:
+                # Include parent directory to make it unique
+                parent = os.path.basename(os.path.dirname(path))
+                label = f"{fname} ({parent})"
+            else:
+                label = fname
+                
+            # Fallback if still duplicate
+            if label in used_labels:
+                parent = os.path.basename(os.path.dirname(path))
+                grandparent = os.path.basename(os.path.dirname(os.path.dirname(path)))
+                label = f"{fname} ({grandparent}/{parent})"
+                
+                idx = 2
+                base_label = label
+                while label in used_labels:
+                    label = f"{base_label} [{idx}]"
+                    idx += 1
+                    
+            used_labels.add(label)
+            
+            files_spec.append({
+                "label": label,
+                "filename": fname,
+                "paths": {
+                    "windows": path,
+                    "linux": path,
+                    "macos": path
+                },
+                "recommended_tweaks": []
+            })
+            
         # Create a mock profile that mimics the games.json structure
         profile = {
             "id": f"scanned_{game['name'].lower().replace(' ', '_')}",
             "name": game["name"],
             "is_scanned": True,
-            "files": [
-                {
-                    "label": os.path.basename(path),
-                    "filename": os.path.basename(path),
-                    "paths": {
-                        "windows": path,
-                        "linux": path,
-                        "macos": path
-                    },
-                    "recommended_tweaks": [] # Scanned games don't have tweaks
-                } for path in game["ini_files"]
-            ]
+            "files": files_spec
         }
         self.select_game(profile)
 
