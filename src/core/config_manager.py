@@ -1,12 +1,14 @@
 import os
 import shutil
 import sys
+import re
 from configupdater import ConfigUpdater
 
 class ConfigManager:
     """
     Handles safe loading, updating, and backup/restoration of game INI config files
     using configupdater to preserve formatting and comments.
+    Supports standard and headerless INI files.
     """
     
     @staticmethod
@@ -61,24 +63,67 @@ class ConfigManager:
             return False
 
     @staticmethod
-    def read_config(config_path: str) -> ConfigUpdater:
+    def is_headerless_ini(config_path: str) -> bool:
+        """
+        Checks if the file exists and does not contain standard INI sections.
+        Headerless files start directly with key=value pairs instead of [Section].
+        """
+        if not config_path or not os.path.exists(config_path):
+            return False
+        try:
+            with open(config_path, "r", encoding="utf-8", errors="ignore") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line or line.startswith("#") or line.startswith(";"):
+                        continue
+                    # First non-comment semantic line must start with '[' for standard INI
+                    return not line.startswith("[")
+        except Exception:
+            pass
+        return False
+
+    @classmethod
+    def read_config(cls, config_path: str) -> ConfigUpdater:
         """
         Reads and returns a ConfigUpdater instance from the config path.
-        If the file doesn't exist, returns an empty ConfigUpdater.
+        Automatically handles headerless INI files by wrapping them in a '[root]' section.
         """
         updater = ConfigUpdater()
         updater.optionxform = str  # Preserve case sensitivity
+        
         if config_path and os.path.exists(config_path):
+            is_headerless = cls.is_headerless_ini(config_path)
+            
+            # Read file content safely
+            content = ""
+            encoding = "utf-8"
             try:
-                # Read with UTF-8 encoding to preserve special characters
-                updater.read(config_path, encoding="utf-8")
-            except Exception as e:
-                print(f"Error reading config {config_path}: {e}", file=sys.stderr)
-                # If reading fails (e.g. invalid encoding), try default system encoding
+                with open(config_path, "r", encoding=encoding) as f:
+                    content = f.read()
+            except Exception:
                 try:
-                    updater.read(config_path)
+                    encoding = sys.getdefaultencoding()
+                    with open(config_path, "r", encoding=encoding) as f:
+                        content = f.read()
+                except Exception as e:
+                    print(f"Error reading raw config file {config_path}: {e}", file=sys.stderr)
+                    return updater
+            
+            # Parse content using ConfigUpdater
+            try:
+                if is_headerless:
+                    # Prepend a virtual [root] section header
+                    updater.read_string("[root]\n" + content)
+                else:
+                    updater.read_string(content)
+            except Exception as e:
+                print(f"Error parsing config content {config_path}: {e}", file=sys.stderr)
+                # Fallback to standard read if string parsing fails
+                try:
+                    updater.read(config_path, encoding=encoding)
                 except Exception as e2:
-                    print(f"Fallback reading failed: {e2}", file=sys.stderr)
+                    print(f"Fallback reading failed for {config_path}: {e2}", file=sys.stderr)
+                    
         return updater
 
     @classmethod
@@ -116,7 +161,12 @@ class ConfigManager:
         # Ensure we have a backup of the original before making changes
         cls.create_backup(config_path)
         
-        # Load the configuration
+        # Check if the file is headerless BEFORE applying changes
+        is_headerless = cls.is_headerless_ini(config_path)
+        if not os.path.exists(config_path) and len(changes) == 1 and "root" in changes:
+            is_headerless = True
+            
+        # Load the configuration (which wraps in [root] if headerless)
         updater = cls.read_config(config_path)
         
         # If the file didn't exist, make sure directories are created
@@ -129,14 +179,20 @@ class ConfigManager:
                     updater.add_section(section)
                     
                 for key, value in keys.items():
-                    # Check if the key exists to use proper assignment,
-                    # or dict-style assignment to insert it.
-                    # ConfigUpdater supports direct dict assignment: updater[section][key] = str(val)
                     updater[section][key] = str(value)
                     
             # Write the file back
+            import io
+            buf = io.StringIO()
+            updater.write(buf)
+            content = buf.getvalue()
+            
+            if is_headerless:
+                # Strip the virtual [root] section header and its trailing newline
+                content = re.sub(r"^\[root\]\s*\r?\n", "", content)
+                
             with open(config_path, "w", encoding="utf-8") as f:
-                updater.write(f)
+                f.write(content)
             return True
         except Exception as e:
             print(f"Error applying changes to {config_path}: {e}", file=sys.stderr)
