@@ -138,8 +138,21 @@ class AutoScanner:
         if not cls.is_windows():
             return games
 
-        # Epic Games Launcher stores game manifests in ProgramData
-        manifest_dir = r"C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests"
+        # Try to resolve manifest directory via HKLM registry
+        manifest_dir = ""
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Epic Games\EpicGamesLauncher") as key:
+                app_data_path, _ = winreg.QueryValueEx(key, "AppDataPath")
+                if app_data_path:
+                    manifest_dir = os.path.join(os.path.normpath(app_data_path), "Manifests")
+        except Exception:
+            pass
+
+        # Fallback to standard location if registry lookup failed/doesn't exist
+        if not manifest_dir or not os.path.exists(manifest_dir):
+            manifest_dir = r"C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests"
+            
         if not os.path.exists(manifest_dir):
             return games
 
@@ -234,6 +247,45 @@ class AutoScanner:
             "video", "display", "gamer"
         ]
         
+        # 1. Collect candidate game terms to match against folders in user dirs
+        game_terms = [game_name]
+        
+        # Exclude common system, engine, or launcher-specific folder/file names
+        excluded_names = {
+            "engine", "binaries", "content", "plugins", ".egstore", ".steam",
+            "monobleedingedge", "redist", "credits", "localization", "locales",
+            "support", "crashreport", "unitycrashhandler", "unins000", "launcher",
+            "installer", "setup", "helper", "social", "online", "services", "eos",
+            "overlay", "crash", "validate", "media", "workshop", "license", "licenses",
+            "jre", "jre64", "win32", "win64", "fmod", "javax", "org", "com", "astar",
+            "n3d", "zombie", "mods"
+        }
+        
+        if install_path and os.path.exists(install_path):
+            try:
+                for item in os.listdir(install_path):
+                    item_low = item.lower()
+                    if len(item_low) <= 3:
+                        continue
+                    if any(ex in item_low for ex in excluded_names):
+                        continue
+                        
+                    item_path = os.path.join(install_path, item)
+                    if os.path.isdir(item_path):
+                        game_terms.append(item)
+                    elif os.path.isfile(item_path) and item_low.endswith(".exe"):
+                        exe_name = os.path.splitext(item)[0]
+                        # Strip suffixes like EGS, Steam, Win64, etc.
+                        clean_exe = re.sub(r"(egs|steam|launcher|shipping|win64|win32)$", "", exe_name, flags=re.IGNORECASE)
+                        clean_exe = clean_exe.rstrip(" _-")
+                        if clean_exe and len(clean_exe) > 3:
+                            game_terms.append(clean_exe)
+            except Exception:
+                pass
+                
+        # Deduplicate terms
+        game_terms = list(set(game_terms))
+        
         def is_valid_config_file(file_name: str, full_path: str) -> bool:
             low_file = file_name.lower()
             low_path = full_path.lower()
@@ -255,19 +307,23 @@ class AutoScanner:
                 
             return False
 
-        def is_folder_match(folder_name: str, gname: str) -> bool:
+        def is_folder_match(folder_name: str, terms: list) -> bool:
             clean_folder = re.sub(r"[^\w]", "", folder_name).lower()
-            clean_game = re.sub(r"[^\w]", "", gname).lower()
-            if not clean_folder or not clean_game:
+            if not clean_folder:
                 return False
-            if clean_game in clean_folder or clean_folder in clean_game:
-                return True
-            # Keyword matching excluding short common words
-            game_words = re.sub(r"[^\w\s]", "", gname).strip().lower().split()
-            ignored_words = {"the", "of", "and", "edition", "a", "an", "or", "in", "on", "at", "to", "for", "with", "by", "game"}
-            meaningful_words = [w for w in game_words if w not in ignored_words and len(w) > 1]
-            if meaningful_words and all(w in clean_folder for w in meaningful_words):
-                return True
+                
+            for term in terms:
+                clean_term = re.sub(r"[^\w]", "", term).lower()
+                if not clean_term or len(clean_term) <= 3:
+                    continue
+                if clean_term in clean_folder or clean_folder in clean_term:
+                    return True
+                # Keyword matching excluding short common words
+                game_words = re.sub(r"[^\w\s]", "", term).strip().lower().split()
+                ignored_words = {"the", "of", "and", "edition", "a", "an", "or", "in", "on", "at", "to", "for", "with", "by", "game"}
+                meaningful_words = [w for w in game_words if w not in ignored_words and len(w) > 1]
+                if meaningful_words and all(w in clean_folder for w in meaningful_words):
+                    return True
             return False
         
         # 1. Search in install path (limit search depth to be fast!)
@@ -308,7 +364,7 @@ class AutoScanner:
                 for item in os.listdir(base_dir):
                     l1_path = os.path.join(base_dir, item)
                     if os.path.isdir(l1_path):
-                        if is_folder_match(item, game_name):
+                        if is_folder_match(item, game_terms):
                             # Match found at Level 1, scan recursively
                             for root, _, files in os.walk(l1_path):
                                 for file in files:
@@ -321,7 +377,7 @@ class AutoScanner:
                                 for sub_item in os.listdir(l1_path):
                                     l2_path = os.path.join(l1_path, sub_item)
                                     if os.path.isdir(l2_path):
-                                        if is_folder_match(sub_item, game_name):
+                                        if is_folder_match(sub_item, game_terms):
                                             # Match found at Level 2, scan recursively
                                             for root, _, files in os.walk(l2_path):
                                                 for file in files:
