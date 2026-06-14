@@ -7,14 +7,16 @@ A modern, cross-platform Python desktop application designed to scan, safely mod
 ## Key Features
 
 1. **Modern Dark GUI**: Built with a custom, high-contrast dark theme utilizing `customtkinter` with a mode switcher (Presets vs System Auto-Scan), search filtering, segmented config switches, and highlighted edit indicators.
-2. **Universal System Auto-Scanner**: Automatically scans local computer registries and filesystems for installed Steam, Epic Games, and GOG Galaxy games.
-3. **Fuzzy Config Scanner**: Searches game directories and user profile folders (Documents, AppData, Saved Games) for related `.ini` files using smart, fuzzy keyword name matching.
-4. **Safe Comment-Preserving INI Parser**: Powered by `configupdater` with case-preservation options (`optionxform = str`) to ensure that every comment, section block, and formatting whitespace is kept completely intact.
-5. **Automated Backup & Restoration**: Automatically creates a `.bak` backup of the original configuration file before making any changes. A "Restore Backup" button allows reverting the file instantly.
-6. **Cross-Platform Path Resolver**:
+2. **Graphics & FPS Tuning Dashboard**: Dynamically scans any loaded INI configuration and automatically categorizes graphical settings (Shadows, Light, Textures, Post-Processing, AA, Frame Rate Limits, and VSync) into a simplified tuning interface.
+3. **Safety Validation Warnings**: Real-time inputs validation check that prints amber alerts directly under fields when setting unsafe parameters (e.g. shadow map size > 8192, grids to load > 9, VSync disabled physics issues, or FPS caps outside limits) and prompts the user for double-confirmation before saving changes to avoid crashing game engines.
+4. **Universal System Auto-Scanner**: Automatically scans local computer registries and filesystems for installed Steam, Epic Games, and GOG Galaxy games.
+5. **Fuzzy Config Scanner**: Searches game directories and user profile folders (Documents, AppData, Saved Games) for related `.ini` files using smart, fuzzy keyword name matching.
+6. **Safe Comment-Preserving INI Parser**: Powered by `configupdater` with case-preservation options (`optionxform = str`) to ensure that every comment, section block, and formatting whitespace is kept completely intact.
+7. **Automated Backup & Restoration**: Automatically creates a `.bak` backup of the original configuration file before making any changes. A "Restore Backup" button allows reverting the file instantly.
+8. **Cross-Platform Path Resolver**:
    - **Windows**: Queries the Windows Registry (User Shell Folders) to locate the user's actual Documents folder, resolving redirections and OneDrive paths.
    - **Linux**: Scans common Steam installation paths (Flatpak, system-wide, and local directories) for Proton compatdata folders matching the game's Steam App ID.
-7. **Data-Driven Profile Architecture**: A simple `games.json` database maps preset paths and community-curated recommended optimization settings.
+9. **Data-Driven Profile Architecture**: A simple `games.json` database maps preset paths and community-curated recommended optimization settings.
 
 ---
 
@@ -31,7 +33,8 @@ A modern, cross-platform Python desktop application designed to scan, safely mod
 │   │   ├── auto_scanner.py    # Steam, Epic, GOG installed game registry scanner
 │   │   ├── config_manager.py  # Comment-safe parser, backup, and restore logic
 │   │   ├── path_resolver.py   # Windows registry & Proton compatibility resolver
-│   │   └── profile_manager.py # JSON profile parser and query interface
+│   │   ├── profile_manager.py # JSON profile parser and query interface
+│   │   └── validator.py       # Configuration safety validations and graphics classifier
 │   └── gui/
 │       ├── __init__.py
 │       └── app_gui.py         # Modern dark GUI implementation
@@ -39,7 +42,8 @@ A modern, cross-platform Python desktop application designed to scan, safely mod
     ├── __init__.py
     ├── test_config.py         # Unit tests for ConfigManager
     ├── test_resolver.py       # Unit tests for PathResolver
-    └── test_scanner.py        # Unit tests for AutoScanner
+    ├── test_scanner.py        # Unit tests for AutoScanner
+    └── test_validator.py      # Unit tests for ConfigValidator
 ```
 
 ---
