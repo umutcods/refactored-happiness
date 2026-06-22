@@ -729,6 +729,16 @@ class GameConfigApp(ctk.CTk):
         self.minsize(1000, 650)
         self.configure(fg_color=THEME["bg_dark"])
         
+        # Set window icon safely
+        try:
+            base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            icon_path = os.path.join(base_dir, "app_icon.png")
+            if os.path.exists(icon_path):
+                img = tk.PhotoImage(file=icon_path)
+                self.wm_iconphoto(False, img)
+        except Exception as e:
+            print(f"Could not load window icon: {e}", file=sys.stderr)
+            
         # Detect hardware specs
         self.cpu_cores, self.cpu_name, self.gpu_name, self.gpu_vram = HardwareDetector.get_system_specs()
         
