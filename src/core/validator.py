@@ -120,8 +120,77 @@ class ConfigValidator:
         """Retrieves rule metadata for a given key, matching case-insensitively."""
         low_key = key.lower()
         if low_key in VALIDATION_RULES:
-            return VALIDATION_RULES[low_key]
-        return {}
+            return VALIDATION_RULES[low_key].copy()
+            
+        # Dynamic generated metadata
+        meta = {
+            "label": cls.get_friendly_label(key),
+            "description": ""
+        }
+        
+        # Describe based on prefixes
+        prefix_desc = ""
+        clean_name = key
+        if re.match(r"^[bifsu][A-Z]", key):
+            prefix = key[0]
+            clean_name = key[1:]
+            if prefix == 'b':
+                prefix_desc = "Toggle setting (boolean: True/False or 1/0)."
+            elif prefix == 'i':
+                prefix_desc = "Integer numeric setting."
+            elif prefix == 'f':
+                prefix_desc = "Floating-point numeric scale or multiplier."
+            elif prefix == 's':
+                prefix_desc = "String/text configuration option."
+            elif prefix == 'u':
+                prefix_desc = "Unsigned integer setting."
+                
+        # Describe based on keywords
+        keyword_descriptions = {
+            "vsync": "Locks frame rate to screen refresh rate to eliminate horizontal screen tearing.",
+            "motionblur": "Applies blur to screen movement. Disabling this improves visibility and saves performance.",
+            "depthoffield": "Blurs out-of-focus background objects. Turn off to increase overall image sharpness.",
+            "dof": "Blurs out-of-focus background objects. Turn off to increase overall image sharpness.",
+            "fov": "Field of View: Controls how wide the player's viewing angle is (higher values show more of the screen).",
+            "shadow": "Determines the resolution, rendering quality, or draw distance of shadows.",
+            "antialiasing": "Smooths jagged lines on edges of geometry. Turning this down or off increases FPS significantly.",
+            "dlss": "NVIDIA DLSS upscaling: Renders at lower resolution and upscales using AI to boost performance.",
+            "fsr": "AMD FSR upscaling: Spatial/temporal upscaling to boost performance at minor visual cost.",
+            "xess": "Intel XeSS upscaling: Reconstructs details to improve performance.",
+            "upscale": "Renders game at lower internal resolution and scales up to match display size for higher FPS.",
+            "lod": "Level of Detail: Controls geometry quality of distant objects. Higher values reduce model pop-in.",
+            "drawdistance": "Draw Distance: Controls how far away models and assets are rendered before disappearing.",
+            "texture": "Controls resolution of surface images. High settings require more GPU VRAM.",
+            "anisotropy": "Anisotropic filtering: Controls texture clarity when viewed at sharp angles.",
+            "reflection": "Controls the resolution and precision of reflections on reflective surfaces.",
+            "ambientocclusion": "Ambient Occlusion: Simulates realistic shadowing in cracks, corners, and contact points.",
+            "ssao": "Screen Space Ambient Occlusion: Simulates realistic shadowing in contact points.",
+            "hbao": "Horizon Based Ambient Occlusion: High-quality shadowing in contact points.",
+            "volumetric": "Volumetric lighting: Simulates light scattering through fog, air, or dust (sun rays).",
+            "godrays": "God Rays: Renders volumetric sun rays passing through gaps.",
+            "bloom": "Applies a glowing effect to bright lights. Turning it off can improve contrast.",
+            "refraction": "Enables light refraction through glass or water surfaces.",
+            "decal": "Controls persistent marks like bullet holes or blood splatters on surfaces.",
+            "particle": "Controls count and detail of particles like sparks, smoke, and embers.",
+            "foliage": "Controls density and quality of grass, weeds, and bushes.",
+            "tessellation": "Tessellation: Adds structural detail and depth to flat surfaces (like bricks or rocky ground).",
+            "water": "Controls quality, physics, and waves of water surfaces.",
+            "grass": "Controls the rendering distance and density of grass."
+        }
+        
+        found_kw = []
+        for kw, kw_desc in keyword_descriptions.items():
+            if kw in low_key:
+                found_kw.append(kw_desc)
+                
+        if found_kw:
+            meta["description"] = " ".join(found_kw)
+            if prefix_desc:
+                meta["description"] += f" ({prefix_desc})"
+        else:
+            meta["description"] = prefix_desc if prefix_desc else f"General configuration setting for '{meta['label']}'."
+            
+        return meta
 
     @classmethod
     def validate_value(cls, key: str, value: str) -> str:

@@ -12,34 +12,142 @@ class ConfigManager:
     """
     
     @staticmethod
-    def backup_exists(config_path: str) -> bool:
-        """Checks if a backup (.bak) file exists for the given config path."""
+    def get_backup_dir(config_path: str) -> str:
+        """Returns the path to the timestamped backups directory for this config."""
+        if not config_path:
+            return ""
+        dir_name = os.path.dirname(config_path)
+        base_name = os.path.basename(config_path)
+        return os.path.join(dir_name, "config_backups", base_name)
+
+    @classmethod
+    def backup_exists(cls, config_path: str) -> bool:
+        """Checks if any backup (original .bak or timestamped backups) exists."""
         if not config_path:
             return False
-        return os.path.exists(config_path + ".bak")
+        if os.path.exists(config_path + ".bak"):
+            return True
+        backup_dir = cls.get_backup_dir(config_path)
+        if os.path.exists(backup_dir):
+            try:
+                files = [f for f in os.listdir(backup_dir) if f.endswith(os.path.basename(config_path))]
+                if files:
+                    return True
+            except Exception:
+                pass
+        return False
 
-    @staticmethod
-    def create_backup(config_path: str) -> bool:
+    @classmethod
+    def create_backup(cls, config_path: str) -> bool:
         """
-        Creates a backup of the original config file.
-        Preserves the absolute original file (does not overwrite an existing backup
-        if it already exists, to avoid backing up modified files).
+        Creates both a standard fallback backup (.bak) and a new timestamped backup.
         """
         if not config_path or not os.path.exists(config_path):
             return False
             
+        success = False
+        
+        # 1. Create standard fallback .bak if it doesn't exist
         bak_path = config_path + ".bak"
         try:
             if not os.path.exists(bak_path):
                 shutil.copy2(config_path, bak_path)
-                return True
+                success = True
         except Exception as e:
-            print(f"Error creating backup for {config_path}: {e}", file=sys.stderr)
-            
-        return False
+            print(f"Error creating standard .bak for {config_path}: {e}", file=sys.stderr)
 
-    @staticmethod
-    def restore_backup(config_path: str) -> bool:
+        # 2. Create timestamped history backup
+        try:
+            from datetime import datetime
+            backup_dir = cls.get_backup_dir(config_path)
+            os.makedirs(backup_dir, exist_ok=True)
+            
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            base_name = os.path.basename(config_path)
+            history_bak_path = os.path.join(backup_dir, f"{timestamp}_{base_name}")
+            
+            shutil.copy2(config_path, history_bak_path)
+            success = True
+        except Exception as e:
+            print(f"Error creating timestamped backup for {config_path}: {e}", file=sys.stderr)
+            
+        return success
+
+    @classmethod
+    def get_backup_history(cls, config_path: str) -> list:
+        """
+        Returns a sorted list of all timestamped backups.
+        List items format: {"filename": str, "path": str, "display": str}
+        Sorted newest first.
+        """
+        history = []
+        if not config_path:
+            return history
+            
+        # Add the original .bak if it exists
+        bak_path = config_path + ".bak"
+        if os.path.exists(bak_path):
+            mtime = os.path.getmtime(bak_path)
+            from datetime import datetime
+            dt = datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M:%S")
+            history.append({
+                "filename": os.path.basename(bak_path),
+                "path": bak_path,
+                "display": f"Original Backup ({dt})"
+            })
+            
+        # Add timestamped backups
+        backup_dir = cls.get_backup_dir(config_path)
+        if os.path.exists(backup_dir):
+            try:
+                base_name = os.path.basename(config_path)
+                from datetime import datetime
+                for f in os.listdir(backup_dir):
+                    if f.endswith(base_name) and "_" in f:
+                        f_path = os.path.join(backup_dir, f)
+                        ts_str = f.split("_", 2)
+                        display_time = "Unknown Time"
+                        if len(ts_str) >= 2:
+                            raw_ts = ts_str[0] + "_" + ts_str[1]
+                            try:
+                                dt = datetime.strptime(raw_ts, "%Y%m%d_%H%M%S")
+                                display_time = dt.strftime("%Y-%m-%d %H:%M:%S")
+                            except Exception:
+                                pass
+                        
+                        history.append({
+                            "filename": f,
+                            "path": f_path,
+                            "display": f"Restore Point ({display_time})"
+                        })
+            except Exception as e:
+                print(f"Error reading backup history for {config_path}: {e}", file=sys.stderr)
+                
+        # Sort: newest timestamped first, Original Backup at the end
+        timestamped = [h for h in history if "Original" not in h["display"]]
+        timestamped.sort(key=lambda x: x["filename"], reverse=True)
+        
+        originals = [h for h in history if "Original" in h["display"]]
+        
+        return timestamped + originals
+
+    @classmethod
+    def restore_backup_by_path(cls, config_path: str, backup_file_path: str) -> bool:
+        """
+        Restores a specific backup file path over the active configuration file.
+        """
+        if not config_path or not backup_file_path or not os.path.exists(backup_file_path):
+            return False
+            
+        try:
+            shutil.copy2(backup_file_path, config_path)
+            return True
+        except Exception as e:
+            print(f"Error restoring backup path {backup_file_path} to {config_path}: {e}", file=sys.stderr)
+            return False
+
+    @classmethod
+    def restore_backup(cls, config_path: str) -> bool:
         """
         Restores the backup file (.bak) over the active config file.
         Removes the backup file after successful restoration, allowing a new pristine
@@ -57,6 +165,12 @@ class ConfigManager:
             shutil.copy2(bak_path, config_path)
             # Remove the backup so that the next modification takes a new original backup
             os.remove(bak_path)
+            
+            # Clean up the history backups folder too so that backup_exists returns False
+            backup_dir = cls.get_backup_dir(config_path)
+            if os.path.exists(backup_dir):
+                shutil.rmtree(backup_dir)
+                
             return True
         except Exception as e:
             print(f"Error restoring backup for {config_path}: {e}", file=sys.stderr)
@@ -289,3 +403,57 @@ class ConfigManager:
         except Exception as e:
             print(f"Error applying changes to {config_path}: {e}", file=sys.stderr)
             return False
+
+    @classmethod
+    def categorize_config_file(cls, config_path: str) -> str:
+        """
+        Analyzes the filename and keys of a config file to determine its primary purpose.
+        Returns a string category: e.g. "Graphics & Display", "Controls & Input", "Gameplay & UI", or "General Settings".
+        """
+        if not config_path or not os.path.exists(config_path):
+            return "General Settings"
+            
+        fname_low = os.path.basename(config_path).lower()
+        
+        # 1. Quick check by filename keywords
+        if any(x in fname_low for x in ["graphics", "video", "display", "render", "resolution", "prefs", "pref", "engine"]):
+            return "Graphics & Display"
+        if any(x in fname_low for x in ["input", "control", "key", "bind", "mouse", "action", "sens"]):
+            return "Controls & Input"
+        if any(x in fname_low for x in ["gameplay", "difficulty", "hud", "ui", "menu"]):
+            return "Gameplay & UI"
+            
+        # 2. Key-based content analysis
+        try:
+            config = cls.load_config_dict(config_path)
+            
+            graphics_count = 0
+            controls_count = 0
+            gameplay_count = 0
+            
+            graphics_keywords = ["shadow", "light", "bloom", "vsync", "fps", "texture", "resolution", "antialias", "blur", "quality", "lod", "detail", "render", "water", "grass", "postprocess", "fog", "depth", "raytrac", "rtx", "gamma"]
+            controls_keywords = ["mouse", "key", "bind", "invert", "sensitivity", "deadzone", "aim", "axis", "button", "controller", "gamepad", "sens"]
+            gameplay_keywords = ["difficulty", "hud", "subtitle", "tutorial", "camera", "crosshair", "autosave", "violence", "gore", "blood", "damage"]
+            
+            for section, keys in config.items():
+                for key in keys.keys():
+                    key_low = key.lower()
+                    if any(k in key_low for k in graphics_keywords):
+                        graphics_count += 1
+                    if any(k in key_low for k in controls_keywords):
+                        controls_count += 1
+                    if any(k in key_low for k in gameplay_keywords):
+                        gameplay_count += 1
+                        
+            counts = {
+                "Graphics & Display": graphics_count,
+                "Controls & Input": controls_count,
+                "Gameplay & UI": gameplay_count
+            }
+            max_cat = max(counts, key=counts.get)
+            if counts[max_cat] > 0:
+                return max_cat
+        except Exception:
+            pass
+            
+        return "General Settings"

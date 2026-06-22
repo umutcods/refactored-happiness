@@ -132,3 +132,115 @@ def resolve_game_config_path(file_spec: dict, steam_appid: int = None) -> str:
         return ""
         
     return expand_path_vars(raw_path)
+
+def get_steam_install_path():
+    """Retrieves the Steam installation directory."""
+    if platform.system() == "Windows":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
+                val, _ = winreg.QueryValueEx(key, "InstallPath")
+                return os.path.normpath(str(val))
+        except Exception:
+            pass
+        
+        fallbacks = [
+            r"C:\Program Files (x86)\Steam",
+            r"C:\Program Files\Steam"
+        ]
+        for fb in fallbacks:
+            if os.path.exists(fb):
+                return fb
+    else: # Linux / macOS common paths
+        fallbacks = [
+            os.path.expanduser("~/.steam/steam"),
+            os.path.expanduser("~/.steam/root"),
+            os.path.expanduser("~/.local/share/Steam"),
+            os.path.expanduser("~/.var/app/com.valvesoftware.Steam/data/Steam") # Flatpak
+        ]
+        for fb in fallbacks:
+            if os.path.exists(fb):
+                return fb
+    return None
+
+def get_steam_launch_options(appid: int) -> dict:
+    """
+    Finds launch options for a given appid in all Steam user profiles.
+    Returns a dict: { localconfig_path: launch_options_string }
+    """
+    steam_path = get_steam_install_path()
+    if not steam_path:
+        return {}
+        
+    userdata_path = os.path.join(steam_path, "userdata")
+    if not os.path.exists(userdata_path):
+        return {}
+        
+    options = {}
+    
+    try:
+        for user_dir in os.listdir(userdata_path):
+            config_file = os.path.join(userdata_path, user_dir, "config", "localconfig.vdf")
+            if os.path.exists(config_file):
+                try:
+                    with open(config_file, "r", encoding="utf-8", errors="ignore") as f:
+                        content = f.read()
+                    
+                    pattern = rf'"{appid}"\s*\{{[^{{}}]*"LaunchOptions"\s*"([^"]*)"[^{{}}]*\}}'
+                    match = re.search(pattern, content, re.DOTALL | re.IGNORECASE)
+                    
+                    if match:
+                        options[config_file] = match.group(1)
+                    else:
+                        options[config_file] = ""
+                except Exception as e:
+                    print(f"Error reading {config_file}: {e}", file=sys.stderr)
+    except Exception as e:
+        print(f"Error scanning userdata: {e}", file=sys.stderr)
+        
+    return options
+
+def set_steam_launch_options_for_path(config_path: str, appid: int, launch_opts: str) -> bool:
+    """
+    Sets launch options for a given appid in the specified localconfig.vdf file.
+    """
+    if not config_path or not os.path.exists(config_path):
+        return False
+        
+    try:
+        with open(config_path, "r", encoding="utf-8", errors="ignore") as f:
+            content = f.read()
+            
+        appid_pattern = rf'"{appid}"\s*\{{[^{{}}]*\}}'
+        appid_match = re.search(appid_pattern, content, re.DOTALL | re.IGNORECASE)
+        
+        if appid_match:
+            section_content = appid_match.group(0)
+            if "LaunchOptions" in section_content:
+                new_section = re.sub(
+                    r'("LaunchOptions"\s*)"([^"]*)"', 
+                    rf'\1"{launch_opts}"', 
+                    section_content, 
+                    flags=re.IGNORECASE
+                )
+                content = content.replace(section_content, new_section)
+            else:
+                closing_brace_idx = section_content.rfind("}")
+                if closing_brace_idx != -1:
+                    inserted = f'\n\t\t\t\t"LaunchOptions"\t\t"{launch_opts}"' + section_content[closing_brace_idx:]
+                    new_section = section_content[:closing_brace_idx] + inserted
+                    content = content.replace(section_content, new_section)
+        else:
+            apps_match = re.search(r'"apps"\s*\{', content, re.IGNORECASE)
+            if apps_match:
+                insert_idx = apps_match.end()
+                new_block = f'\n\t\t\t"{appid}"\n\t\t\t{{\n\t\t\t\t"LaunchOptions"\t\t"{launch_opts}"\n\t\t\t}}'
+                content = content[:insert_idx] + new_block + content[insert_idx:]
+                
+        with open(config_path, "w", encoding="utf-8") as f:
+            f.write(content)
+        return True
+    except Exception as e:
+        print(f"Error modifying {config_path}: {e}", file=sys.stderr)
+        return False
+

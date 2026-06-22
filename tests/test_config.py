@@ -170,5 +170,42 @@ class TestConfigOperations(unittest.TestCase):
         self.assertEqual(data["GRAPHICS"]["SHADOW_QUALITY"], 1)
         self.assertEqual(data["USER"]["NAME"], "new_player")
 
+    def test_multi_version_backups(self):
+        # 1. Create a backup
+        success = ConfigManager.create_backup(self.source_ini)
+        self.assertTrue(success)
+        
+        # 2. Verify history contains backups
+        history = ConfigManager.get_backup_history(self.source_ini)
+        self.assertTrue(len(history) >= 1)
+        
+        # Verify get_backup_dir returns a path
+        backup_dir = ConfigManager.get_backup_dir(self.source_ini)
+        self.assertTrue(os.path.exists(backup_dir))
+        
+        # 3. Modify file
+        changes = {"Display": {"iVSyncPresentInterval": "0"}}
+        ConfigManager.apply_changes(self.source_ini, changes)
+        
+        # 4. Create another backup
+        success2 = ConfigManager.create_backup(self.source_ini)
+        self.assertTrue(success2)
+        
+        # 5. History should have at least 2 timestamped backups (plus original)
+        history2 = ConfigManager.get_backup_history(self.source_ini)
+        self.assertTrue(len(history2) >= 2)
+        
+        # 6. Restore to original point
+        original_item = [h for h in history2 if "Original" in h["display"]][0]
+        success3 = ConfigManager.restore_backup_by_path(self.source_ini, original_item["path"])
+        self.assertTrue(success3)
+        
+        with open(self.source_ini, "r", encoding="utf-8") as f:
+            restored_text = f.read()
+        self.assertEqual(restored_text, self.content)
+        
+        # 7. Clean up backups
+        ConfigManager.restore_backup(self.source_ini)
+
 if __name__ == "__main__":
     unittest.main()

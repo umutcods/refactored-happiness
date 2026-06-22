@@ -3,6 +3,23 @@
     "id": "skyrim_se",
     "name": "The Elder Scrolls V: Skyrim Special Edition",
     "steam_appid": 489830,
+    "presets": {
+      "Max Performance": [
+        {"section": "Display", "key": "iVSyncPresentInterval", "value": "0"},
+        {"section": "Display", "key": "bBorderLess", "value": "1"},
+        {"section": "General", "key": "uGridsToLoad", "value": "5"}
+      ],
+      "Balanced": [
+        {"section": "Display", "key": "iVSyncPresentInterval", "value": "1"},
+        {"section": "Display", "key": "bBorderLess", "value": "1"},
+        {"section": "General", "key": "uGridsToLoad", "value": "5"}
+      ],
+      "Visual Quality": [
+        {"section": "Display", "key": "iVSyncPresentInterval", "value": "1"},
+        {"section": "Display", "key": "bBorderLess", "value": "1"},
+        {"section": "General", "key": "uGridsToLoad", "value": "7"}
+      ]
+    },
     "files": [
       {
         "label": "Skyrim Prefs INI",
@@ -62,6 +79,29 @@
     "id": "cyberpunk_2077",
     "name": "Cyberpunk 2077",
     "steam_appid": 1091500,
+    "presets": {
+      "Max Performance": [
+        {"section": "Developer/FeatureToggles", "key": "Antialiasing", "value": "1"},
+        {"section": "Developer/FeatureToggles", "key": "DLSS", "value": "1"},
+        {"section": "Developer/FeatureToggles", "key": "RayTracing", "value": "0"},
+        {"section": "Developer/FeatureToggles", "key": "CrowdDensity", "value": "0"},
+        {"section": "RayTracing", "key": "AccumulationSpeed", "value": "0"}
+      ],
+      "Balanced": [
+        {"section": "Developer/FeatureToggles", "key": "Antialiasing", "value": "1"},
+        {"section": "Developer/FeatureToggles", "key": "DLSS", "value": "1"},
+        {"section": "Developer/FeatureToggles", "key": "RayTracing", "value": "0"},
+        {"section": "Developer/FeatureToggles", "key": "CrowdDensity", "value": "1"},
+        {"section": "RayTracing", "key": "AccumulationSpeed", "value": "1"}
+      ],
+      "Visual Quality": [
+        {"section": "Developer/FeatureToggles", "key": "Antialiasing", "value": "1"},
+        {"section": "Developer/FeatureToggles", "key": "DLSS", "value": "0"},
+        {"section": "Developer/FeatureToggles", "key": "RayTracing", "value": "1"},
+        {"section": "Developer/FeatureToggles", "key": "CrowdDensity", "value": "2"},
+        {"section": "RayTracing", "key": "AccumulationSpeed", "value": "2"}
+      ]
+    },
     "files": [
       {
         "label": "User Settings INI",
@@ -70,7 +110,7 @@
         "paths": {
           "windows": "%LOCALAPPDATA%\\CD Projekt Red\\Cyberpunk 2077\\user.ini",
           "linux": "~/.steam/steam/steamapps/compatdata/1091500/pfx/drive_c/users/steamuser/AppData/Local/CD Projekt Red/Cyberpunk 2077/user.ini",
-          "macos": ""
+          "macos": "~/Library/Application Support/CD Projekt Red/Cyberpunk 2077/user.ini"
         },
         "recommended_tweaks": [
           {
@@ -90,6 +130,22 @@
             "options": ["0", "1"]
           },
           {
+            "section": "Developer/FeatureToggles",
+            "key": "RayTracing",
+            "value": "0",
+            "description": "Toggle real-time Ray Tracing features.",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "Developer/FeatureToggles",
+            "key": "CrowdDensity",
+            "value": "1",
+            "description": "Set density of background crowds. Lower values greatly improve CPU performance.",
+            "type": "int",
+            "options": ["0", "1", "2"]
+          },
+          {
             "section": "RayTracing",
             "key": "AccumulationSpeed",
             "value": "1",
@@ -105,6 +161,29 @@
     "id": "fallout_4",
     "name": "Fallout 4",
     "steam_appid": 377160,
+    "presets": {
+      "Max Performance": [
+        {"section": "Display", "key": "iPresentInterval", "value": "0"},
+        {"section": "Display", "key": "iShadowMapResolution", "value": "512"},
+        {"section": "Display", "key": "bTopMostWindow", "value": "1"},
+        {"section": "Display", "key": "bMaximizeWindow", "value": "1"},
+        {"section": "General", "key": "fSandboxDelay", "value": "15.0"}
+      ],
+      "Balanced": [
+        {"section": "Display", "key": "iPresentInterval", "value": "1"},
+        {"section": "Display", "key": "iShadowMapResolution", "value": "2048"},
+        {"section": "Display", "key": "bTopMostWindow", "value": "1"},
+        {"section": "Display", "key": "bMaximizeWindow", "value": "1"},
+        {"section": "General", "key": "fSandboxDelay", "value": "10.0"}
+      ],
+      "Visual Quality": [
+        {"section": "Display", "key": "iPresentInterval", "value": "1"},
+        {"section": "Display", "key": "iShadowMapResolution", "value": "4096"},
+        {"section": "Display", "key": "bTopMostWindow", "value": "1"},
+        {"section": "Display", "key": "bMaximizeWindow", "value": "1"},
+        {"section": "General", "key": "fSandboxDelay", "value": "5.0"}
+      ]
+    },
     "files": [
       {
         "label": "Fallout 4 Prefs INI",
@@ -113,7 +192,7 @@
         "paths": {
           "windows": "%DOCUMENTS%\\My Games\\Fallout 4\\Fallout4Prefs.ini",
           "linux": "~/.steam/steam/steamapps/compatdata/377160/pfx/drive_c/users/steamuser/Documents/My Games/Fallout 4/Fallout4Prefs.ini",
-          "macos": ""
+          "macos": "~/Library/Application Support/Fallout 4/Fallout4Prefs.ini"
         },
         "recommended_tweaks": [
           {
@@ -123,6 +202,14 @@
             "description": "VSync option. Set to 0 to unlock framerate (requires high FPS physics fix mod to avoid speedup). Set to 1 to lock to refresh rate.",
             "type": "int",
             "options": ["0", "1"]
+          },
+          {
+            "section": "Display",
+            "key": "iShadowMapResolution",
+            "value": "2048",
+            "description": "Shadow map resolution. 512 gives major performance gains, 2048 is balanced, 4096 is crisp but heavy.",
+            "type": "int",
+            "options": ["512", "1024", "2048", "4096"]
           },
           {
             "section": "Display",
@@ -162,6 +249,26 @@
     "id": "starfield",
     "name": "Starfield",
     "steam_appid": 1716740,
+    "presets": {
+      "Max Performance": [
+        {"section": "Display", "key": "bVSync", "value": "0"},
+        {"section": "Display", "key": "bBorderless", "value": "1"},
+        {"section": "Shadows", "key": "uShadowMapResolution", "value": "512"},
+        {"section": "Display", "key": "fRenderResolutionScaleMultiplier", "value": "0.50"}
+      ],
+      "Balanced": [
+        {"section": "Display", "key": "bVSync", "value": "1"},
+        {"section": "Display", "key": "bBorderless", "value": "1"},
+        {"section": "Shadows", "key": "uShadowMapResolution", "value": "1024"},
+        {"section": "Display", "key": "fRenderResolutionScaleMultiplier", "value": "0.75"}
+      ],
+      "Visual Quality": [
+        {"section": "Display", "key": "bVSync", "value": "1"},
+        {"section": "Display", "key": "bBorderless", "value": "1"},
+        {"section": "Shadows", "key": "uShadowMapResolution", "value": "2048"},
+        {"section": "Display", "key": "fRenderResolutionScaleMultiplier", "value": "1.00"}
+      ]
+    },
     "files": [
       {
         "label": "Starfield Prefs INI",
@@ -170,7 +277,7 @@
         "paths": {
           "windows": "%DOCUMENTS%\\My Games\\Starfield\\StarfieldPrefs.ini",
           "linux": "~/.steam/steam/steamapps/compatdata/1716740/pfx/drive_c/users/steamuser/Documents/My Games/Starfield/StarfieldPrefs.ini",
-          "macos": ""
+          "macos": "~/Library/Application Support/Starfield/StarfieldPrefs.ini"
         },
         "recommended_tweaks": [
           {
@@ -190,11 +297,827 @@
             "options": ["0", "1"]
           },
           {
+            "section": "Shadows",
+            "key": "uShadowMapResolution",
+            "value": "1024",
+            "description": "Adjusts shadow quality. Lowering this provides major performance boosts.",
+            "type": "int",
+            "options": ["512", "1024", "2048"]
+          },
+          {
+            "section": "Display",
+            "key": "fRenderResolutionScaleMultiplier",
+            "value": "0.75",
+            "description": "Direct internal rendering resolution scaling percentage multiplier.",
+            "type": "float"
+          },
+          {
             "section": "Display",
             "key": "fWideAspectLimit",
             "value": "2.3889",
             "description": "Aspect ratio limit for ultrawide configurations.",
             "type": "float"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "witcher_3",
+    "name": "The Witcher 3: Wild Hunt",
+    "steam_appid": 292030,
+    "presets": {
+      "Max Performance": [
+        {"section": "Graphics", "key": "LimitFPS", "value": "60"},
+        {"section": "Graphics", "key": "FoliageDistancePreset", "value": "0"},
+        {"section": "Graphics", "key": "AntiAliasing", "value": "0"},
+        {"section": "Rendering/Speedtree", "key": "FoliageDistanceScale", "value": "0.5"},
+        {"section": "Foliage", "key": "MaxVisibilityDepth", "value": "8"},
+        {"section": "PostProcess", "key": "MotionBlur", "value": "0"}
+      ],
+      "Balanced": [
+        {"section": "Graphics", "key": "LimitFPS", "value": "60"},
+        {"section": "Graphics", "key": "FoliageDistancePreset", "value": "1"},
+        {"section": "Graphics", "key": "AntiAliasing", "value": "1"},
+        {"section": "Rendering/Speedtree", "key": "FoliageDistanceScale", "value": "1.0"},
+        {"section": "Foliage", "key": "MaxVisibilityDepth", "value": "16"},
+        {"section": "PostProcess", "key": "MotionBlur", "value": "0"}
+      ],
+      "Visual Quality": [
+        {"section": "Graphics", "key": "LimitFPS", "value": "0"},
+        {"section": "Graphics", "key": "FoliageDistancePreset", "value": "3"},
+        {"section": "Graphics", "key": "AntiAliasing", "value": "1"},
+        {"section": "Rendering/Speedtree", "key": "FoliageDistanceScale", "value": "1.8"},
+        {"section": "Foliage", "key": "MaxVisibilityDepth", "value": "24"},
+        {"section": "PostProcess", "key": "MotionBlur", "value": "1"}
+      ]
+    },
+    "files": [
+      {
+        "label": "Witcher 3 Settings",
+        "filename": "user.settings",
+        "relative_proton_path": "users/steamuser/Documents/The Witcher 3/user.settings",
+        "paths": {
+          "windows": "%DOCUMENTS%\\The Witcher 3\\user.settings",
+          "linux": "~/.steam/steam/steamapps/compatdata/292030/pfx/drive_c/users/steamuser/Documents/The Witcher 3/user.settings",
+          "macos": "~/Library/Application Support/The Witcher 3/user.settings"
+        },
+        "recommended_tweaks": [
+          {
+            "section": "Graphics",
+            "key": "LimitFPS",
+            "value": "60",
+            "description": "Sets the framerate cap. Set to 0 to unlock entirely, or to 60/144 to lock.",
+            "type": "int",
+            "options": ["0", "30", "60", "144"]
+          },
+          {
+            "section": "Graphics",
+            "key": "FoliageDistancePreset",
+            "value": "1",
+            "description": "Foliage draw distance preset index. 0=Low, 1=Medium, 2=High, 3=Ultra.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          },
+          {
+            "section": "Graphics",
+            "key": "AntiAliasing",
+            "value": "1",
+            "description": "Toggles application anti-aliasing.",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "Rendering/Speedtree",
+            "key": "FoliageDistanceScale",
+            "value": "1.0",
+            "description": "Foliage render scaling index. 0.5 (best FPS) to 1.8 (distant foliage detail).",
+            "type": "float"
+          },
+          {
+            "section": "Foliage",
+            "key": "MaxVisibilityDepth",
+            "value": "16",
+            "description": "Max foliage visible distance index. Lower value improves performance.",
+            "type": "int",
+            "options": ["8", "12", "16", "24"]
+          },
+          {
+            "section": "PostProcess",
+            "key": "MotionBlur",
+            "value": "0",
+            "description": "Toggle motion blur screen effect.",
+            "type": "bool",
+            "options": ["0", "1"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hogwarts_legacy",
+    "name": "Hogwarts Legacy",
+    "steam_appid": 990080,
+    "presets": {
+      "Max Performance": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "70.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadingQuality", "value": "0"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"}
+      ],
+      "Balanced": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "90.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadingQuality", "value": "1"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"}
+      ],
+      "Visual Quality": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "100.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadingQuality", "value": "3"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "True"}
+      ]
+    },
+    "files": [
+      {
+        "label": "Game User Settings INI",
+        "filename": "GameUserSettings.ini",
+        "relative_proton_path": "users/steamuser/AppData/Local/Hogwarts Legacy/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+        "paths": {
+          "windows": "%LOCALAPPDATA%\\Hogwarts Legacy\\Saved\\Config\\WindowsNoEditor\\GameUserSettings.ini",
+          "linux": "~/.steam/steam/steamapps/compatdata/990080/pfx/drive_c/users/steamuser/AppData/Local/Hogwarts Legacy/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+          "macos": ""
+        },
+        "recommended_tweaks": [
+          {
+            "section": "/Script/Engine.GameUserSettings",
+            "key": "bUseVSync",
+            "value": "False",
+            "description": "Controls VSync. False lowers latency and unlocks framerate; True prevents screen tearing.",
+            "type": "bool",
+            "options": ["False", "True"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ResolutionQuality",
+            "value": "90.0",
+            "description": "Internal rendering resolution scaling. Set below 100 to increase performance significantly.",
+            "type": "float"
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ShadowQuality",
+            "value": "1",
+            "description": "Resolution & distance of shadows. 0=Low, 1=Medium, 2=High, 3=Epic, 4=Cinematic.",
+            "type": "int",
+            "options": ["0", "1", "2", "3", "4"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.TextureQuality",
+            "value": "2",
+            "description": "Resolution of rendering textures. 0=Low, 1=Medium, 2=High, 3=Epic.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ViewDistanceQuality",
+            "value": "2",
+            "description": "Draw distance quality. Lower values speed up loading and boost CPU bounds.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fortnite",
+    "name": "Fortnite",
+    "presets": {
+      "Max Performance": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "66.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "0"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"},
+        {"section": "/Script/FortniteGame.FortGameUserSettings", "key": "bShowFPS", "value": "True"}
+      ],
+      "Balanced": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "85.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "1"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"},
+        {"section": "/Script/FortniteGame.FortGameUserSettings", "key": "bShowFPS", "value": "True"}
+      ],
+      "Visual Quality": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "100.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "3"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "True"},
+        {"section": "/Script/FortniteGame.FortGameUserSettings", "key": "bShowFPS", "value": "True"}
+      ]
+    },
+    "files": [
+      {
+        "label": "Fortnite Game User Settings",
+        "filename": "GameUserSettings.ini",
+        "relative_proton_path": "users/steamuser/AppData/Local/FortniteGame/Saved/Config/WindowsClient/GameUserSettings.ini",
+        "paths": {
+          "windows": "%LOCALAPPDATA%\\FortniteGame\\Saved\\Config\\WindowsClient\\GameUserSettings.ini",
+          "linux": "",
+          "macos": ""
+        },
+        "recommended_tweaks": [
+          {
+            "section": "/Script/Engine.GameUserSettings",
+            "key": "bUseVSync",
+            "value": "False",
+            "description": "Disable VSync to unlock framerate and minimize input lag in competitive matches.",
+            "type": "bool",
+            "options": ["False", "True"]
+          },
+          {
+            "section": "/Script/FortniteGame.FortGameUserSettings",
+            "key": "bShowFPS",
+            "value": "True",
+            "description": "Toggle displaying current framerate in-game.",
+            "type": "bool",
+            "options": ["False", "True"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ResolutionQuality",
+            "value": "100.0",
+            "description": "Adjust internal render scale. 3D resolution parameter.",
+            "type": "float"
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ShadowQuality",
+            "value": "0",
+            "description": "Controls shadows. Set to 0 to disable shadows entirely for competitive visual clarity.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ViewDistanceQuality",
+            "value": "2",
+            "description": "Draw distance quality. Helps you spot items and players at a distance.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pubg",
+    "name": "PUBG: BATTLEGROUNDS",
+    "steam_appid": 578080,
+    "presets": {
+      "Max Performance": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "70.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "0"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"}
+      ],
+      "Balanced": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "90.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "1"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"}
+      ],
+      "Visual Quality": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "100.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "3"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "True"}
+      ]
+    },
+    "files": [
+      {
+        "label": "PUBG User Settings",
+        "filename": "GameUserSettings.ini",
+        "relative_proton_path": "users/steamuser/AppData/Local/TslGame/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+        "paths": {
+          "windows": "%LOCALAPPDATA%\\TslGame\\Saved\\Config\\WindowsNoEditor\\GameUserSettings.ini",
+          "linux": "~/.steam/steam/steamapps/compatdata/578080/pfx/drive_c/users/steamuser/AppData/Local/TslGame/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+          "macos": ""
+        },
+        "recommended_tweaks": [
+          {
+            "section": "/Script/Engine.GameUserSettings",
+            "key": "bUseVSync",
+            "value": "False",
+            "description": "Disable VSync to minimize mouse input lag in firefights.",
+            "type": "bool",
+            "options": ["False", "True"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ResolutionQuality",
+            "value": "100.0",
+            "description": "Resolution scaling scale. Lower values yield higher FPS but blurry gameplay.",
+            "type": "float"
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ShadowQuality",
+            "value": "0",
+            "description": "Setting this to 0 (Low) reveals enemies hidden in dark corners better.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.TextureQuality",
+            "value": "2",
+            "description": "Resolution of textures. High is recommended if you have enough VRAM.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ViewDistanceQuality",
+            "value": "2",
+            "description": "Draw distance quality. Keeps building models sharp at a distance.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "borderlands_3",
+    "name": "Borderlands 3",
+    "steam_appid": 397540,
+    "presets": {
+      "Max Performance": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "75.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "0"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"}
+      ],
+      "Balanced": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "90.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "1"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"}
+      ],
+      "Visual Quality": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "100.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "3"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "True"}
+      ]
+    },
+    "files": [
+      {
+        "label": "Borderlands 3 Config",
+        "filename": "GameUserSettings.ini",
+        "relative_proton_path": "users/steamuser/Documents/My Games/Borderlands 3/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+        "paths": {
+          "windows": "%DOCUMENTS%\\My Games\\Borderlands 3\\Saved\\Config\\WindowsNoEditor\\GameUserSettings.ini",
+          "linux": "~/.steam/steam/steamapps/compatdata/397540/pfx/drive_c/users/steamuser/Documents/My Games/Borderlands 3/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+          "macos": ""
+        },
+        "recommended_tweaks": [
+          {
+            "section": "/Script/Engine.GameUserSettings",
+            "key": "bUseVSync",
+            "value": "False",
+            "description": "Disable VSync to minimize frametime latency.",
+            "type": "bool",
+            "options": ["False", "True"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ResolutionQuality",
+            "value": "100.0",
+            "description": "Rendering resolution scale.",
+            "type": "float"
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ShadowQuality",
+            "value": "1",
+            "description": "Adjusts shadows. Lowering shadows boosts FPS dramatically in chaotic gunfights.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.TextureQuality",
+            "value": "2",
+            "description": "Texture quality setting.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "palworld",
+    "name": "Palworld",
+    "steam_appid": 1623730,
+    "presets": {
+      "Max Performance": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "70.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "0"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"}
+      ],
+      "Balanced": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "90.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "1"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"}
+      ],
+      "Visual Quality": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "100.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "3"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "True"}
+      ]
+    },
+    "files": [
+      {
+        "label": "Palworld User Settings",
+        "filename": "GameUserSettings.ini",
+        "relative_proton_path": "users/steamuser/AppData/Local/Pal/Saved/Config/Windows/GameUserSettings.ini",
+        "paths": {
+          "windows": "%LOCALAPPDATA%\\Pal\\Saved\\Config\\Windows\\GameUserSettings.ini",
+          "linux": "~/.steam/steam/steamapps/compatdata/1623730/pfx/drive_c/users/steamuser/AppData/Local/Pal/Saved/Config/Windows/GameUserSettings.ini",
+          "macos": ""
+        },
+        "recommended_tweaks": [
+          {
+            "section": "/Script/Engine.GameUserSettings",
+            "key": "bUseVSync",
+            "value": "False",
+            "description": "VSync state toggle. False is recommended for smoother mouse responsiveness.",
+            "type": "bool",
+            "options": ["False", "True"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ResolutionQuality",
+            "value": "100.0",
+            "description": "Render resolution quality factor.",
+            "type": "float"
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ShadowQuality",
+            "value": "1",
+            "description": "Pal shadows resolution quality. Setting to 1 improves FPS in bases.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.TextureQuality",
+            "value": "2",
+            "description": "Textures resolution. Higher is sharper but demands more graphic memory.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fallout_76",
+    "name": "Fallout 76",
+    "steam_appid": 1151340,
+    "presets": {
+      "Max Performance": [
+        {"section": "Display", "key": "iPresentInterval", "value": "0"},
+        {"section": "Display", "key": "bFull Screen", "value": "0"},
+        {"section": "Display", "key": "bBorderless", "value": "1"},
+        {"section": "ImageSpace", "key": "bDoDepthOfField", "value": "0"},
+        {"section": "ImageSpace", "key": "bMBEnable", "value": "0"},
+        {"section": "General", "key": "bPlayMainMenuMusic", "value": "0"}
+      ],
+      "Balanced": [
+        {"section": "Display", "key": "iPresentInterval", "value": "1"},
+        {"section": "Display", "key": "bFull Screen", "value": "0"},
+        {"section": "Display", "key": "bBorderless", "value": "1"},
+        {"section": "ImageSpace", "key": "bDoDepthOfField", "value": "0"},
+        {"section": "ImageSpace", "key": "bMBEnable", "value": "0"},
+        {"section": "General", "key": "bPlayMainMenuMusic", "value": "1"}
+      ],
+      "Visual Quality": [
+        {"section": "Display", "key": "iPresentInterval", "value": "1"},
+        {"section": "Display", "key": "bFull Screen", "value": "1"},
+        {"section": "Display", "key": "bBorderless", "value": "0"},
+        {"section": "ImageSpace", "key": "bDoDepthOfField", "value": "1"},
+        {"section": "ImageSpace", "key": "bMBEnable", "value": "1"},
+        {"section": "General", "key": "bPlayMainMenuMusic", "value": "1"}
+      ]
+    },
+    "files": [
+      {
+        "label": "Fallout 76 Prefs INI",
+        "filename": "Fallout76Prefs.ini",
+        "relative_proton_path": "users/steamuser/Documents/My Games/Fallout 76/Fallout76Prefs.ini",
+        "paths": {
+          "windows": "%DOCUMENTS%\\My Games\\Fallout 76\\Fallout76Prefs.ini",
+          "linux": "~/.steam/steam/steamapps/compatdata/1151340/pfx/drive_c/users/steamuser/Documents/My Games/Fallout 76/Fallout76Prefs.ini",
+          "macos": ""
+        },
+        "recommended_tweaks": [
+          {
+            "section": "Display",
+            "key": "iPresentInterval",
+            "value": "0",
+            "description": "VSync interval. Set to 0 to unlock framerate and fix heavy mouse lag.",
+            "type": "int",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "Display",
+            "key": "bBorderless",
+            "value": "1",
+            "description": "Enable borderless windowed mode.",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "ImageSpace",
+            "key": "bDoDepthOfField",
+            "value": "0",
+            "description": "Toggles depth of field blur. Setting to 0 cleans up screen graphics and improves performance.",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "ImageSpace",
+            "key": "bMBEnable",
+            "value": "0",
+            "description": "Toggles motion blur effect.",
+            "type": "bool",
+            "options": ["0", "1"]
+          },
+          {
+            "section": "General",
+            "key": "bPlayMainMenuMusic",
+            "value": "1",
+            "description": "Toggles loading menu background music.",
+            "type": "bool",
+            "options": ["0", "1"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ready_or_not",
+    "name": "Ready or Not",
+    "steam_appid": 1144200,
+    "presets": {
+      "Max Performance": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "70.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "0"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"}
+      ],
+      "Balanced": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "90.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "1"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"}
+      ],
+      "Visual Quality": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "100.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "3"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "True"}
+      ]
+    },
+    "files": [
+      {
+        "label": "Ready or Not Config",
+        "filename": "GameUserSettings.ini",
+        "relative_proton_path": "users/steamuser/AppData/Local/ReadyOrNot/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+        "paths": {
+          "windows": "%LOCALAPPDATA%\\ReadyOrNot\\Saved\\Config\\WindowsNoEditor\\GameUserSettings.ini",
+          "linux": "~/.steam/steam/steamapps/compatdata/1144200/pfx/drive_c/users/steamuser/AppData/Local/ReadyOrNot/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+          "macos": ""
+        },
+        "recommended_tweaks": [
+          {
+            "section": "/Script/Engine.GameUserSettings",
+            "key": "bUseVSync",
+            "value": "False",
+            "description": "Disable VSync to minimize frame lag in high-stakes tactical shooter scenarios.",
+            "type": "bool",
+            "options": ["False", "True"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ResolutionQuality",
+            "value": "100.0",
+            "description": "Render resolution quality multiplier.",
+            "type": "float"
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ShadowQuality",
+            "value": "1",
+            "description": "Shadow details scale. Set to 1 (Medium) for optimization.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.TextureQuality",
+            "value": "2",
+            "description": "Game texture resolution index.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dead_by_daylight",
+    "name": "Dead by Daylight",
+    "steam_appid": 381210,
+    "presets": {
+      "Max Performance": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "70.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "0"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "0"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"}
+      ],
+      "Balanced": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "90.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "2"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "1"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "1"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "False"}
+      ],
+      "Visual Quality": [
+        {"section": "ScalabilityGroups", "key": "sg.ResolutionQuality", "value": "100.0"},
+        {"section": "ScalabilityGroups", "key": "sg.ViewDistanceQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.AntiAliasingQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.ShadowQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.PostProcessQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.TextureQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.EffectsQuality", "value": "3"},
+        {"section": "ScalabilityGroups", "key": "sg.FoliageQuality", "value": "3"},
+        {"section": "/Script/Engine.GameUserSettings", "key": "bUseVSync", "value": "True"}
+      ]
+    },
+    "files": [
+      {
+        "label": "Dead by Daylight User Settings",
+        "filename": "GameUserSettings.ini",
+        "relative_proton_path": "users/steamuser/AppData/Local/DeadByDaylight/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+        "paths": {
+          "windows": "%LOCALAPPDATA%\\DeadByDaylight\\Saved\\Config\\WindowsNoEditor\\GameUserSettings.ini",
+          "linux": "~/.steam/steam/steamapps/compatdata/381210/pfx/drive_c/users/steamuser/AppData/Local/DeadByDaylight/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+          "macos": ""
+        },
+        "recommended_tweaks": [
+          {
+            "section": "/Script/Engine.GameUserSettings",
+            "key": "bUseVSync",
+            "value": "False",
+            "description": "Disable VSync to unlock framerate cap and minimize input lag.",
+            "type": "bool",
+            "options": ["False", "True"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ResolutionQuality",
+            "value": "100.0",
+            "description": "Graphics scaling multiplier.",
+            "type": "float"
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.ShadowQuality",
+            "value": "0",
+            "description": "Disable shadows for maximum visual clarity when searching for killers/survivors.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
+          },
+          {
+            "section": "ScalabilityGroups",
+            "key": "sg.TextureQuality",
+            "value": "2",
+            "description": "Dbd textures resolution scale.",
+            "type": "int",
+            "options": ["0", "1", "2", "3"]
           }
         ]
       }

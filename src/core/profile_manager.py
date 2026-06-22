@@ -33,17 +33,33 @@ class ProfileManager:
         self.load_profiles()
         
     def load_profiles(self):
-        """Loads profiles from the JSON database file."""
-        if os.path.exists(self.json_path):
-            try:
-                with open(self.json_path, "r", encoding="utf-8") as f:
-                    self.profiles = json.load(f)
-            except Exception as e:
-                print(f"Error loading profiles from {self.json_path}: {e}", file=sys.stderr)
+        """Loads profiles from the cloud (GitHub raw), falling back to local JSON database."""
+        self.cloud_sync_success = False
+        cloud_url = "https://raw.githubusercontent.com/umut-t/Universal-Game-Config-Scanner-Optimizer/main/games.json"
+        
+        import urllib.request
+        try:
+            # 2.0 seconds timeout so app doesn't hang if offline
+            with urllib.request.urlopen(cloud_url, timeout=2.0) as response:
+                if response.status == 200:
+                    data = response.read().decode('utf-8')
+                    self.profiles = json.loads(data)
+                    self.cloud_sync_success = True
+                    print("Successfully loaded game profiles from the cloud database.", file=sys.stderr)
+        except Exception as e:
+            print(f"Could not load cloud profiles ({e}). Using local database.", file=sys.stderr)
+            
+        if not self.cloud_sync_success:
+            if os.path.exists(self.json_path):
+                try:
+                    with open(self.json_path, "r", encoding="utf-8") as f:
+                        self.profiles = json.load(f)
+                except Exception as e:
+                    print(f"Error loading profiles from {self.json_path}: {e}", file=sys.stderr)
+                    self.profiles = []
+            else:
+                print(f"Warning: games.json not found at {self.json_path}", file=sys.stderr)
                 self.profiles = []
-        else:
-            print(f"Warning: games.json not found at {self.json_path}", file=sys.stderr)
-            self.profiles = []
             
     def get_game_names(self) -> list:
         """Returns a sorted list of all game names in the profile database."""

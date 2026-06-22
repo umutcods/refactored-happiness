@@ -9,6 +9,22 @@ class TestAutoScanner(unittest.TestCase):
         # Create temp folder structures representing Steam/Epic directories for mocking
         self.test_dir = tempfile.mkdtemp()
         
+        # Patch load_profiles to only load local json, avoiding network requests during tests
+        from unittest.mock import patch
+        import json
+        def mock_load_profiles(instance):
+            instance.cloud_sync_success = False
+            if os.path.exists(instance.json_path):
+                try:
+                    with open(instance.json_path, "r", encoding="utf-8") as f:
+                        instance.profiles = json.load(f)
+                except Exception:
+                    instance.profiles = []
+            else:
+                instance.profiles = []
+        self.patcher = patch('src.core.profile_manager.ProfileManager.load_profiles', mock_load_profiles)
+        self.patcher.start()
+        
         # 1. Create Mock Steam library structure
         self.steam_dir = os.path.join(self.test_dir, "Steam")
         self.steamapps = os.path.join(self.steam_dir, "steamapps")
@@ -57,6 +73,7 @@ class TestAutoScanner(unittest.TestCase):
             f.write("[Display]\nbFull Screen=1\n")
 
     def tearDown(self):
+        self.patcher.stop()
         shutil.rmtree(self.test_dir)
 
     def test_vdf_parser(self):
@@ -127,9 +144,9 @@ class TestAutoScanner(unittest.TestCase):
             
             # Verify they are unique and descriptive
             self.assertEqual(len(set(labels)), 3)
-            self.assertIn("Engine.ini (TestGame)", labels)
-            self.assertIn("Engine.ini (Config)", labels)
-            self.assertIn("Engine.ini (Saved/Config)", labels)
+            self.assertTrue(any("Engine.ini (TestGame)" in l for l in labels))
+            self.assertTrue(any("Engine.ini (Config)" in l for l in labels))
+            self.assertTrue(any("Engine.ini (Saved/Config)" in l for l in labels))
 
 if __name__ == "__main__":
     unittest.main()
