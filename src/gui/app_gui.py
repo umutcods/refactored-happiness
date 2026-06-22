@@ -731,6 +731,11 @@ class GameConfigApp(ctk.CTk):
         
         # Set window icon safely
         try:
+            # Set AppUserModelID on Windows so the custom icon shows up on the taskbar/hotbar
+            if platform.system() == "Windows" and "unittest" not in sys.modules:
+                import ctypes
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("UniversalGameConfig.ScannerOptimizer.1.0")
+            
             # Skip icon loading in unit tests to avoid pyimage cross-interpreter warnings
             if "unittest" not in sys.modules:
                 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
