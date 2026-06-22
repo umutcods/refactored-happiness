@@ -724,7 +724,7 @@ class GameConfigApp(ctk.CTk):
     def __init__(self):
         super().__init__()
         
-        self.title("Universal Game Config Scanner & Optimizer")
+        self.title("Refactored Happiness - Game Config Scanner & Optimizer")
         self.geometry("1150x750")
         self.minsize(1000, 650)
         self.configure(fg_color=THEME["bg_dark"])

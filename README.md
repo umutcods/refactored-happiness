@@ -1,4 +1,4 @@
-# Universal Game Config Scanner & Optimizer
+# Refactored Happiness (Game Config Scanner & Optimizer)
 
 A modern, cross-platform Python desktop application designed to scan, safely modify, and optimize game configuration (`.ini`) files. Built using **CustomTkinter** for a premium dark-themed interface and powered by **ConfigUpdater** to guarantee comment and spacing preservation.
 
